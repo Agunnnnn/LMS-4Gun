@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import Shell from '../components/Shell'
 import { useAuth } from '../contexts/AuthContext'
 import { api } from '../lib/api'
-import { classGroupLabel, submissionStatusLabel, type AssignmentSummary, type ClassRow, type Member, type ModuleRow, type QuizSummary } from '../lib/types'
+import { attendanceStatusLabel, classGroupLabel, submissionStatusLabel, type AssignmentSummary, type AttendanceSessionSummary, type ClassRow, type Member, type ModuleRow, type ProgressItem, type QuizSummary } from '../lib/types'
 
 const inputClass =
   'w-full rounded-md border border-slate-300 bg-surface px-3 py-2 text-base outline-none focus:border-primary'
@@ -26,6 +26,11 @@ export default function ClassDetailPage() {
   const [asgInstructions, setAsgInstructions] = useState('')
   const [asgDue, setAsgDue] = useState('')
   const [quizTitle, setQuizTitle] = useState('')
+  const [sessions, setSessions] = useState<AttendanceSessionSummary[]>([])
+  const [attTitle, setAttTitle] = useState('')
+  const [attStart, setAttStart] = useState('')
+  const [attEnd, setAttEnd] = useState('')
+  const [myProgress, setMyProgress] = useState<ProgressItem | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -47,6 +52,16 @@ export default function ClassDetailPage() {
       ])
       setAssignments(assignmentResult.assignments)
       setQuizzes(quizResult.quizzes)
+
+      const sessionResult = await api<{ sessions: AttendanceSessionSummary[] }>(
+        `/api/classes/${id}/attendance-sessions`,
+      )
+      setSessions(sessionResult.sessions)
+
+      if (profile?.role === 'STUDENT') {
+        const progressResult = await api<{ items: ProgressItem[] }>(`/api/classes/${id}/progress`)
+        setMyProgress(progressResult.items[0] ?? null)
+      }
 
       const canManage =
         profile?.role === 'ADMIN' || result.class.teacher_id === profile?.id
@@ -194,6 +209,44 @@ export default function ClassDetailPage() {
     }
   }
 
+  async function createAttendance(event: FormEvent) {
+    event.preventDefault()
+    if (!cls) return
+    setBusy(true)
+    setError('')
+    try {
+      await api(`/api/classes/${cls.id}/attendance-sessions`, {
+        method: 'POST',
+        body: JSON.stringify({
+          title: attTitle,
+          start_at: new Date(attStart).toISOString(),
+          end_at: new Date(attEnd).toISOString(),
+        }),
+      })
+      setAttTitle('')
+      setAttStart('')
+      setAttEnd('')
+      await load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal membuat sesi absensi')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function deleteSession(id: string, title: string) {
+    if (!confirm(`Hapus sesi absensi "${title}"? Catatan kehadiran ikut terhapus.`)) return
+    setBusy(true)
+    try {
+      await api(`/api/attendance-sessions/${id}`, { method: 'DELETE' })
+      await load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menghapus sesi absensi')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function toggleArchive() {
     if (!cls) return
     const message = cls.is_archived
@@ -268,6 +321,43 @@ export default function ClassDetailPage() {
               </Link>
             )}
           </section>
+
+          {profile?.role === 'STUDENT' && myProgress && (
+            <section className="rounded-lg bg-surface p-5 shadow-soft">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-heading text-lg font-bold">Progres belajarmu</h2>
+                <span className="font-heading text-xl font-extrabold text-primary">
+                  {myProgress.percent}%
+                </span>
+              </div>
+              <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-primary transition-all"
+                  style={{ width: `${myProgress.percent}%` }}
+                />
+              </div>
+              <ul className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+                <li className="rounded-md bg-slate-50 p-2">
+                  <p className="font-semibold">
+                    {myProgress.materials_done}/{myProgress.materials_total}
+                  </p>
+                  <p className="text-muted">Materi</p>
+                </li>
+                <li className="rounded-md bg-slate-50 p-2">
+                  <p className="font-semibold">
+                    {myProgress.assignments_done}/{myProgress.assignments_total}
+                  </p>
+                  <p className="text-muted">Tugas</p>
+                </li>
+                <li className="rounded-md bg-slate-50 p-2">
+                  <p className="font-semibold">
+                    {myProgress.quizzes_done}/{myProgress.quizzes_total}
+                  </p>
+                  <p className="text-muted">Kuis</p>
+                </li>
+              </ul>
+            </section>
+          )}
 
           <section className="rounded-lg bg-surface p-5 shadow-soft">
             <h2 className="font-heading text-lg font-bold">Modul pembelajaran</h2>
@@ -471,6 +561,87 @@ export default function ClassDetailPage() {
                           type="button"
                           disabled={busy}
                           onClick={() => void deleteQuiz(quiz.id, quiz.title)}
+                          className="min-h-9 rounded-md border border-danger/40 px-2 text-sm text-danger"
+                        >
+                          Hapus
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="rounded-lg bg-surface p-5 shadow-soft">
+            <h2 className="font-heading text-lg font-bold">Absensi</h2>
+
+            {canManage && (
+              <form onSubmit={createAttendance} className="mt-3 space-y-2">
+                <input
+                  className={inputClass}
+                  required
+                  placeholder="Judul sesi (mis. Absensi Senin)"
+                  value={attTitle}
+                  onChange={(e) => setAttTitle(e.target.value)}
+                />
+                <label className="block text-sm font-medium">
+                  Mulai
+                  <input
+                    className={inputClass}
+                    type="datetime-local"
+                    required
+                    value={attStart}
+                    onChange={(e) => setAttStart(e.target.value)}
+                  />
+                </label>
+                <label className="block text-sm font-medium">
+                  Selesai
+                  <input
+                    className={inputClass}
+                    type="datetime-local"
+                    required
+                    value={attEnd}
+                    onChange={(e) => setAttEnd(e.target.value)}
+                  />
+                </label>
+                <button type="submit" disabled={busy} className={secondaryBtn}>
+                  {busy ? 'Menyimpan…' : '+ Buka sesi absensi'}
+                </button>
+              </form>
+            )}
+
+            {sessions.length === 0 ? (
+              <p className="mt-4 text-sm text-muted">Belum ada sesi absensi.</p>
+            ) : (
+              <ul className="mt-4 space-y-2">
+                {sessions.map((item) => (
+                  <li key={item.id} className="rounded-md border border-slate-200 p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <Link to={`/attendance/${item.id}`} className="flex-1">
+                        <p className="font-medium">
+                          {item.title}
+                          <span
+                            className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${
+                              item.is_open ? 'bg-success/10 text-success' : 'bg-slate-100 text-muted'
+                            }`}
+                          >
+                            {item.is_open ? 'Dibuka' : 'Ditutup'}
+                          </span>
+                        </p>
+                        <p className="text-xs text-muted">
+                          {new Date(item.start_at).toLocaleString('id-ID')} s/d{' '}
+                          {new Date(item.end_at).toLocaleString('id-ID')}
+                          {profile?.role === 'STUDENT'
+                            ? ` · ${attendanceStatusLabel(item.record?.status)}`
+                            : ` · ${item.hadirCount} hadir`}
+                        </p>
+                      </Link>
+                      {canManage && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void deleteSession(item.id, item.title)}
                           className="min-h-9 rounded-md border border-danger/40 px-2 text-sm text-danger"
                         >
                           Hapus

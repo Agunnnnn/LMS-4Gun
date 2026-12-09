@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import Shell from '../components/Shell'
 import { useAuth } from '../contexts/AuthContext'
 import { api } from '../lib/api'
-import type { ClassRow } from '../lib/types'
+import type { ClassRow, ProgressItem } from '../lib/types'
 
 interface Grades {
   class: ClassRow
@@ -19,6 +19,7 @@ export default function GradesPage() {
   const { profile } = useAuth()
 
   const [data, setData] = useState<Grades | null>(null)
+  const [progress, setProgress] = useState<ProgressItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -27,7 +28,12 @@ export default function GradesPage() {
     setLoading(true)
     setError('')
     try {
-      setData(await api<Grades>(`/api/classes/${id}/grades`))
+      const [grades, prog] = await Promise.all([
+        api<Grades>(`/api/classes/${id}/grades`),
+        api<{ items: ProgressItem[] }>(`/api/classes/${id}/progress`),
+      ])
+      setData(grades)
+      setProgress(prog.items)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat rekap nilai')
     } finally {
@@ -158,6 +164,35 @@ export default function GradesPage() {
             <p className="mt-3 text-xs text-muted">
               Tugas tampil setelah dinilai. Kuis tampil setelah dikerjakan. Rata-rata memakai skala 0–100.
             </p>
+          </section>
+
+          <section className="rounded-lg bg-surface p-5 shadow-soft">
+            <h2 className="font-heading text-lg font-bold">Progres belajar</h2>
+            {progress.length === 0 ? (
+              <p className="mt-3 text-sm text-muted">Belum ada peserta di rombel ini.</p>
+            ) : (
+              <ul className="mt-3 space-y-3">
+                {progress.map((item) => (
+                  <li key={item.student_id}>
+                    <div className="flex items-center justify-between gap-2 text-sm">
+                      <p className="font-medium">{item.full_name || item.student_id}</p>
+                      <p className="font-semibold text-primary">{item.percent}%</p>
+                    </div>
+                    <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-primary"
+                        style={{ width: `${item.percent}%` }}
+                      />
+                    </div>
+                    <p className="mt-1 text-xs text-muted">
+                      Materi {item.materials_done}/{item.materials_total} · Tugas{' '}
+                      {item.assignments_done}/{item.assignments_total} · Kuis{' '}
+                      {item.quizzes_done}/{item.quizzes_total}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         </div>
       )}

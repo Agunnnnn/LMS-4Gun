@@ -8,6 +8,7 @@ import ModulePage from './pages/ModulePage'
 import AssignmentPage from './pages/AssignmentPage'
 import QuizPage from './pages/QuizPage'
 import GradesPage from './pages/GradesPage'
+import AttendancePage from './pages/AttendancePage'
 import AdminUsersPage from './pages/AdminUsersPage'
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
             <Route path="/" element={<ClassesPage />} />
             <Route path="/classes/:id" element={<ClassDetailPage />} />
             <Route path="/classes/:id/grades" element={<GradesPage />} />
+            <Route path="/attendance/:id" element={<AttendancePage />} />
             <Route path="/modules/:id" element={<ModulePage />} />
             <Route path="/assignments/:id" element={<AssignmentPage />} />
             <Route path="/quizzes/:id" element={<QuizPage />} />

@@ -98,6 +98,47 @@ export function submissionStatusLabel(status: SubmissionSummary['status']): stri
   return 'Terkumpul'
 }
 
+export type AttendanceStatus = 'HADIR' | 'IZIN' | 'SAKIT' | 'ALPA'
+
+export interface AttendanceRecord {
+  id: string
+  student_id: string
+  status: AttendanceStatus
+  is_auto: boolean
+  recorded_at: string
+}
+
+export interface AttendanceSessionSummary {
+  id: string
+  class_id: string
+  title: string
+  start_at: string
+  end_at: string
+  is_open: boolean
+  record: AttendanceRecord | null
+  hadirCount: number
+}
+
+export function attendanceStatusLabel(status?: AttendanceStatus | null): string {
+  if (status === 'HADIR') return 'Hadir'
+  if (status === 'IZIN') return 'Izin'
+  if (status === 'SAKIT') return 'Sakit'
+  if (status === 'ALPA') return 'Alpa'
+  return 'Belum absen'
+}
+
+export interface ProgressItem {
+  student_id: string
+  full_name: string
+  materials_done: number
+  materials_total: number
+  assignments_done: number
+  assignments_total: number
+  quizzes_done: number
+  quizzes_total: number
+  percent: number
+}
+
 export function classGroupLabel(group?: ClassGroup | null): string {
   if (!group) return '—'
   return `Kelas ${group.replace('KELAS_', '')}`

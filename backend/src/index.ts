@@ -8,6 +8,8 @@ import classesRouter from './routes/classes.js'
 import modulesRouter from './routes/modules.js'
 import assignmentsRouter from './routes/assignments.js'
 import quizzesRouter from './routes/quizzes.js'
+import attendanceRouter from './routes/attendance.js'
+import progressRouter from './routes/progress.js'
 
 const app = express()
 const port = Number(process.env.PORT ?? 3000)
@@ -24,6 +26,8 @@ app.use('/api/admin', adminRouter)
 app.use('/api', modulesRouter)
 app.use('/api', assignmentsRouter)
 app.use('/api', quizzesRouter)
+app.use('/api', attendanceRouter)
+app.use('/api', progressRouter)
 app.use('/api/classes', classesRouter)
 
 app.use((_req, res) => {
