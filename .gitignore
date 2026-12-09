@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+*.log
+.DS_Store
+agents.md
+design.md
+PRD-NextLearn-v1-20261208.md
+tech_stack.md
+supabase
