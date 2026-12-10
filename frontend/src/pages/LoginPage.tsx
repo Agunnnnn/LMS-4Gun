@@ -1,18 +1,61 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import { isDev, normalizeEmail } from '../lib/devEmail'
+import { CLASS_GROUPS, classGroupLabel, type ClassGroup, type Role } from '../lib/types'
 
 const inputClass = 'input'
 
+interface DevAccount {
+  full_name: string
+  email: string
+  role: Role
+  class_group: ClassGroup | null
+}
+
+function accountGroup(account: DevAccount): string {
+  if (account.role === 'ADMIN') return 'Admin'
+  if (account.role === 'TEACHER') return 'Guru'
+  return classGroupLabel(account.class_group)
+}
+
+function accountOptionLabel(account: DevAccount): string {
+  if (account.role === 'ADMIN') return `${account.full_name} (Admin)`
+  if (account.role === 'TEACHER') return `${account.full_name} (Guru)`
+  return `${account.full_name} (Siswa ${classGroupLabel(account.class_group)})`
+}
+
 export default function LoginPage() {
-  const { profile, loading, login } = useAuth()
+  const { profile, loading, login, loginAs } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [quickAccounts, setQuickAccounts] = useState<DevAccount[]>([])
+  const [quickBusy, setQuickBusy] = useState('')
+
+  useEffect(() => {
+    if (!isDev) return
+    fetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:3000'}/dev/accounts`)
+      .then((res) => (res.ok ? res.json() : { accounts: [] }))
+      .then((body: { accounts?: DevAccount[] }) => setQuickAccounts(body.accounts ?? []))
+      .catch(() => setQuickAccounts([]))
+  }, [])
+
+  async function onQuickLogin(account: DevAccount) {
+    setError('')
+    setNotice('')
+    setQuickBusy(account.email)
+    try {
+      await loginAs(account.email)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal masuk')
+    } finally {
+      setQuickBusy('')
+    }
+  }
 
   if (!loading && profile) return <Navigate to="/" replace />
 
@@ -115,6 +158,42 @@ export default function LoginPage() {
             Lupa password?
           </button>
         </form>
+
+        {isDev && quickAccounts.length > 0 && (
+          <section className="card space-y-2">
+            <h2 className="font-heading text-sm font-bold">Pilih Cepat Akun Demo</h2>
+            <p className="text-xs text-muted">Simulasi pengujian — pilih akun untuk langsung masuk.</p>
+            <label htmlFor="quick-account" className="sr-only">
+              Akun demo
+            </label>
+            <select
+              id="quick-account"
+              className="input"
+              value=""
+              disabled={quickBusy !== ''}
+              onChange={(event) => {
+                const account = quickAccounts.find((item) => item.email === event.target.value)
+                if (account) void onQuickLogin(account)
+              }}
+            >
+              <option value="">{quickBusy ? 'Masuk…' : 'Pilih akun demo…'}</option>
+              {['Admin', 'Guru', ...CLASS_GROUPS.map(classGroupLabel)]
+                .filter((group) => quickAccounts.some((account) => accountGroup(account) === group))
+                .map((group) => (
+                  <optgroup key={group} label={group}>
+                    {quickAccounts
+                      .filter((account) => accountGroup(account) === group)
+                      .sort((a, b) => a.full_name.localeCompare(b.full_name))
+                      .map((account) => (
+                        <option key={account.email} value={account.email}>
+                          {accountOptionLabel(account)}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+            </select>
+          </section>
+        )}
 
         <p className="text-center text-sm text-muted">
           Akun dibuat oleh admin atau pengajar. Tidak ada pendaftaran bebas.

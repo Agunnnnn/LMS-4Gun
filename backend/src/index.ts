@@ -13,12 +13,15 @@ import attendanceRouter from './routes/attendance.js'
 import progressRouter from './routes/progress.js'
 import dashboardRouter from './routes/dashboard.js'
 import overviewRouter from './routes/overview.js'
+import devRouter from './routes/dev.js'
 
 const app = express()
 const port = Number(process.env.PORT ?? 3000)
 
 app.use(cors({ origin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173' }))
 app.use(express.json())
+
+app.use('/dev', devRouter)
 
 app.use('/api', requireAuth)
 

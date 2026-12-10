@@ -14,6 +14,7 @@ interface AuthContextValue {
   profile: Profile | null
   loading: boolean
   login: (email: string, password: string) => Promise<void>
+  loginAs: (email: string) => Promise<void>
   logout: () => Promise<void>
   refreshProfile: () => Promise<void>
 }
@@ -70,13 +71,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [refreshProfile],
   )
 
+  // shortc: login cepat mode dev lewat magic link, hanya dipakai halaman login dev
+  const loginAs = useCallback(
+    async (email: string) => {
+      if (!supabase) throw new Error('Supabase belum dikonfigurasi.')
+      const { token_hash } = await api<{ token_hash: string }>('/dev/login', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      })
+      const { error } = await supabase.auth.verifyOtp({ token_hash, type: 'magiclink' })
+      if (error) throw new Error('Gagal masuk sebagai akun uji.')
+      await refreshProfile()
+    },
+    [refreshProfile],
+  )
+
   const logout = useCallback(async () => {
     await supabase?.auth.signOut()
     setProfile(null)
   }, [])
 
   return (
-    <AuthContext.Provider value={{ profile, loading, login, logout, refreshProfile }}>
+    <AuthContext.Provider value={{ profile, loading, login, loginAs, logout, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   )
