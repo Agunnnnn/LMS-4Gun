@@ -10,8 +10,17 @@ const inputClass =
 const primaryBtn =
   'min-h-11 rounded-md bg-primary px-4 py-2 font-semibold text-white shadow-soft disabled:opacity-60'
 
-export default function ClassesPage() {
-  const { profile } = useAuth()
+interface Stats {
+  role: 'ADMIN' | 'TEACHER'
+  students: number
+  teachers?: number
+  classes: number
+  archived?: number
+  ungradedSubmissions: number
+  openSessions?: number
+}
+
+export default function ClassesPage() {  const { profile } = useAuth()
   const isAdmin = profile?.role === 'ADMIN'
 
   const [classes, setClasses] = useState<ClassRow[]>([])
@@ -26,6 +35,7 @@ export default function ClassesPage() {
   const [periodEnd, setPeriodEnd] = useState('')
   const [targetGroup, setTargetGroup] = useState<ClassGroup>('KELAS_1')
   const [teacherId, setTeacherId] = useState('')
+  const [stats, setStats] = useState<Stats | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -50,6 +60,13 @@ export default function ClassesPage() {
       .then((result) => setTeachers(result.users.filter((u) => u.is_active)))
       .catch(() => setTeachers([]))
   }, [isAdmin])
+
+  useEffect(() => {
+    if (!profile || profile.role === 'STUDENT') return
+    api<Stats>('/api/dashboard')
+      .then(setStats)
+      .catch(() => setStats(null))
+  }, [profile])
 
   async function createClass(event: FormEvent) {
     event.preventDefault()
@@ -88,6 +105,26 @@ export default function ClassesPage() {
       </div>
 
       {error && <p className="mb-4 text-sm font-medium text-danger">{error}</p>}
+
+      {stats && (
+        <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {stats.role === 'ADMIN' ? (
+            <>
+              <StatCard label="Peserta" value={stats.students} />
+              <StatCard label="Pengajar" value={stats.teachers ?? 0} />
+              <StatCard label="Kelas aktif" value={stats.classes - (stats.archived ?? 0)} />
+              <StatCard label="Belum dinilai" value={stats.ungradedSubmissions} />
+            </>
+          ) : (
+            <>
+              <StatCard label="Kelas diampu" value={stats.classes} />
+              <StatCard label="Peserta" value={stats.students} />
+              <StatCard label="Belum dinilai" value={stats.ungradedSubmissions} />
+              <StatCard label="Sesi absensi dibuka" value={stats.openSessions ?? 0} />
+            </>
+          )}
+        </section>
+      )}
 
       {profile?.role === 'STUDENT' && (
         <p className="mb-4 rounded-lg bg-surface p-4 text-sm text-muted shadow-soft">
@@ -193,5 +230,14 @@ export default function ClassesPage() {
         </ul>
       )}
     </Shell>
+  )
+}
+
+function StatCard({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-lg bg-surface p-4 shadow-soft">
+      <p className="font-heading text-2xl font-extrabold text-primary">{value}</p>
+      <p className="mt-1 text-xs text-muted">{label}</p>
+    </div>
   )
 }

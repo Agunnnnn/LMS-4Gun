@@ -10,6 +10,7 @@ import assignmentsRouter from './routes/assignments.js'
 import quizzesRouter from './routes/quizzes.js'
 import attendanceRouter from './routes/attendance.js'
 import progressRouter from './routes/progress.js'
+import dashboardRouter from './routes/dashboard.js'
 
 const app = express()
 const port = Number(process.env.PORT ?? 3000)
@@ -28,6 +29,7 @@ app.use('/api', assignmentsRouter)
 app.use('/api', quizzesRouter)
 app.use('/api', attendanceRouter)
 app.use('/api', progressRouter)
+app.use('/api', dashboardRouter)
 app.use('/api/classes', classesRouter)
 
 app.use((_req, res) => {
