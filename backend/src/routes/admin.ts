@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { supabaseAdmin } from '../lib/supabase.js'
-import { requireAuth, requireRole } from '../middleware/auth.js'
+import { requireRole } from '../middleware/auth.js'
 import {
   asyncHandler,
   HttpError,
@@ -13,7 +13,7 @@ import {
 import type { Profile } from '../types.js'
 
 const router = Router()
-router.use(requireAuth, requireRole('ADMIN'))
+router.use(requireRole('ADMIN'))
 
 const PROFILE_FIELDS = 'id, full_name, email, role, class_group, is_active'
 

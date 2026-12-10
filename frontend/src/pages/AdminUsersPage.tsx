@@ -6,10 +6,8 @@ import { api } from '../lib/api'
 import { CLASS_GROUPS, classGroupLabel, roleLabel, type ClassGroup, type Profile, type Role } from '../lib/types'
 import { isDev, normalizeEmail } from '../lib/devEmail'
 
-const inputClass =
-  'w-full rounded-md border border-slate-300 bg-surface px-3 py-2 text-base outline-none focus:border-primary'
-const primaryBtn =
-  'min-h-11 rounded-md bg-primary px-4 py-2 font-semibold text-white shadow-soft disabled:opacity-60'
+const inputClass = 'input'
+const primaryBtn = 'btn-primary'
 const secondaryBtn =
   'min-h-11 rounded-md border border-slate-300 bg-surface px-3 py-2 text-sm font-medium disabled:opacity-60'
 
@@ -123,7 +121,7 @@ function UserRow({
             type="button"
             disabled={isSelf || busy}
             onClick={() => void toggleActive()}
-            className="min-h-11 rounded-md border border-danger/40 px-3 py-2 text-sm font-medium text-danger disabled:opacity-40"
+            className="btn-ghost-danger"
           >
             {user.is_active ? 'Nonaktifkan' : 'Aktifkan'}
           </button>
@@ -206,12 +204,12 @@ export default function AdminUsersPage() {
 
   return (
     <Shell>
-      <h1 className="mb-4 text-2xl font-extrabold">Kelola Akun</h1>
+      <h1 className="page-title mb-4">Kelola Akun</h1>
 
       {error && <p className="mb-4 text-sm font-medium text-danger">{error}</p>}
 
       <form onSubmit={createUser} className="mb-6 space-y-3 rounded-lg bg-surface p-4 shadow-soft">
-        <h2 className="font-heading text-lg font-bold">Buat akun baru</h2>
+        <h2 className="section-title">Buat akun baru</h2>
         <p className="text-sm text-muted">
           Akun dibuat langsung oleh admin. Tidak ada pendaftaran bebas.
         </p>
@@ -264,11 +262,11 @@ export default function AdminUsersPage() {
         </button>
       </form>
 
-      <h2 className="mb-2 font-heading text-lg font-bold">Daftar pengguna</h2>
+      <h2 className="mb-2 section-title">Daftar pengguna</h2>
       {loading ? (
         <p className="text-muted">Memuat…</p>
       ) : users.length === 0 ? (
-        <p className="rounded-lg bg-surface p-4 text-muted shadow-soft">Belum ada pengguna.</p>
+        <p className="empty-state">👤 Belum ada pengguna.</p>
       ) : (
         <ul className="space-y-3">
           {users.map((user) => (

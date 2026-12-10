@@ -1,12 +1,9 @@
 import { Router } from 'express'
 import { supabaseAdmin } from '../lib/supabase.js'
-import { requireAuth } from '../middleware/auth.js'
 import { asyncHandler } from '../utils/http.js'
 import type { Profile } from '../types.js'
 
 const router = Router()
-router.use(requireAuth)
-
 async function countRows(
   table: string,
   filter?: (query: any) => any,

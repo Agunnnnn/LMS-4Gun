@@ -93,9 +93,9 @@ export interface QuizSummary {
 }
 
 export function submissionStatusLabel(status: SubmissionSummary['status']): string {
-  if (status === 'GRADED') return 'Sudah dinilai'
-  if (status === 'LATE') return 'Terlambat'
-  return 'Terkumpul'
+  if (status === 'GRADED') return '★ Sudah dinilai'
+  if (status === 'LATE') return '⏰ Terlambat'
+  return '✓ Terkumpul'
 }
 
 export type AttendanceStatus = 'HADIR' | 'IZIN' | 'SAKIT' | 'ALPA'
@@ -142,6 +142,16 @@ export interface ProgressItem {
 export function classGroupLabel(group?: ClassGroup | null): string {
   if (!group) return '—'
   return `Kelas ${group.replace('KELAS_', '')}`
+}
+
+// Emoji rombel untuk header kartu kelas (playful, bukan data).
+export const GROUP_EMOJI: Record<string, string> = {
+  KELAS_1: '🐣',
+  KELAS_2: '🌱',
+  KELAS_3: '🚀',
+  KELAS_4: '🎨',
+  KELAS_5: '🔭',
+  KELAS_6: '🎓',
 }
 
 export function roleLabel(role?: Role): string {

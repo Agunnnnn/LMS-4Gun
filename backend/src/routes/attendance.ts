@@ -1,13 +1,10 @@
 import { Router } from 'express'
 import { supabaseAdmin } from '../lib/supabase.js'
-import { requireAuth } from '../middleware/auth.js'
 import { ensureAccess, ensureManage, getClass } from '../lib/classAccess.js'
 import { asyncHandler, HttpError, requiredString } from '../utils/http.js'
 import type { ClassRow, Profile } from '../types.js'
 
 const router = Router()
-router.use(requireAuth)
-
 const SESSION_FIELDS = 'id, class_id, title, start_at, end_at, created_by, created_at'
 const ATTENDANCE_STATUSES = ['HADIR', 'IZIN', 'SAKIT', 'ALPA'] as const
 type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number]

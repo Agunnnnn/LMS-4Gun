@@ -1,6 +1,5 @@
 import { Router } from 'express'
 import { supabaseAdmin } from '../lib/supabase.js'
-import { requireAuth } from '../middleware/auth.js'
 import {
   CLASS_FIELDS,
   ensureAccess,
@@ -19,8 +18,6 @@ import {
 import type { ClassRow } from '../types.js'
 
 const router = Router()
-router.use(requireAuth)
-
 // Daftar kelas sesuai peran.
 router.get(
   '/',

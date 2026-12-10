@@ -5,12 +5,9 @@ import { useAuth } from '../contexts/AuthContext'
 import { api } from '../lib/api'
 import type { ClassRow, QuizSummary } from '../lib/types'
 
-const inputClass =
-  'w-full rounded-md border border-slate-300 bg-surface px-3 py-2 text-base outline-none focus:border-primary'
-const primaryBtn =
-  'min-h-11 rounded-md bg-primary px-4 py-2 font-semibold text-white shadow-soft disabled:opacity-60'
-const secondaryBtn =
-  'min-h-11 rounded-md border border-slate-300 bg-surface px-4 py-2 font-medium disabled:opacity-60'
+const inputClass = 'input'
+const primaryBtn = 'btn-primary'
+const secondaryBtn = 'btn-secondary'
 
 interface Question {
   id: string
@@ -175,10 +172,10 @@ export default function QuizPage() {
         <p className="text-muted">Kuis tidak ditemukan.</p>
       ) : (
         <div className="space-y-5">
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
+          <section className="card">
             <div className="flex flex-wrap items-center gap-2">
               <p className="w-full text-xs font-medium text-primary">{data.class.name}</p>
-              <h1 className="text-2xl font-extrabold">{data.quiz.title}</h1>
+              <h1 className="page-title">{data.quiz.title}</h1>
               {!data.quiz.is_published && (
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-muted">
                   Draf
@@ -207,18 +204,18 @@ export default function QuizPage() {
 
           {isStudent && data.attempt && (
             <section className="rounded-lg bg-success/10 p-5">
-              <p className="font-heading text-lg font-bold text-success">Sudah dikerjakan 🎉</p>
+              <p className="section-title text-success">Sudah dikerjakan 🎉</p>
               <p className="mt-1 text-xl font-extrabold">
                 Nilai {data.attempt.score ?? 0} / {data.attempt.max_score ?? 0}
               </p>
             </section>
           )}
 
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
-            <h2 className="font-heading text-lg font-bold">Soal</h2>
+          <section className="card">
+            <h2 className="section-title">Soal</h2>
 
             {data.questions.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">Belum ada soal.</p>
+              <p className="empty-state mt-3">❓ Belum ada soal. Tambahkan soal pertama di bawah.</p>
             ) : (
               <ol className="mt-3 space-y-4">
                 {data.questions.map((q, index) => (
@@ -299,8 +296,8 @@ export default function QuizPage() {
           </section>
 
           {canManage && (
-            <section className="rounded-lg bg-surface p-5 shadow-soft">
-              <h2 className="font-heading text-lg font-bold">Tambah soal</h2>
+            <section className="card">
+              <h2 className="section-title">Tambah soal</h2>
               <form onSubmit={addQuestion} className="mt-3 space-y-2">
                 <textarea
                   className={inputClass}
@@ -346,10 +343,10 @@ export default function QuizPage() {
           )}
 
           {canManage && (
-            <section className="rounded-lg bg-surface p-5 shadow-soft">
-              <h2 className="font-heading text-lg font-bold">Hasil peserta ({results.length})</h2>
+            <section className="card">
+              <h2 className="section-title">Hasil peserta ({results.length})</h2>
               {results.length === 0 ? (
-                <p className="mt-3 text-sm text-muted">Belum ada yang mengerjakan.</p>
+                <p className="empty-state mt-3">📊 Belum ada yang mengerjakan.</p>
               ) : (
                 <ul className="mt-3 divide-y divide-slate-100">
                   {results.map((row) => (

@@ -113,10 +113,10 @@ export default function AttendancePage() {
         <p className="text-muted">Sesi absensi tidak ditemukan.</p>
       ) : (
         <div className="space-y-5">
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
+          <section className="card">
             <p className="text-xs font-medium text-primary">{cls.name}</p>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-extrabold">{session.title}</h1>
+              <h1 className="page-title">{session.title}</h1>
               <span
                 className={`rounded-full px-3 py-1 text-xs font-medium ${
                   isOpen ? 'bg-success/10 text-success' : 'bg-slate-100 text-muted'
@@ -132,8 +132,8 @@ export default function AttendancePage() {
           </section>
 
           {isStudent && student && (
-            <section className="rounded-lg bg-surface p-5 shadow-soft">
-              <h2 className="font-heading text-lg font-bold">Kehadiranmu</h2>
+            <section className="card">
+              <h2 className="section-title">Kehadiranmu</h2>
               <p className="mt-2 text-xl font-extrabold text-primary">
                 {attendanceStatusLabel(student.record?.status)}
               </p>
@@ -148,7 +148,7 @@ export default function AttendancePage() {
                   type="button"
                   disabled={busy}
                   onClick={() => void checkIn()}
-                  className="mt-3 min-h-11 rounded-md bg-primary px-4 py-2 font-semibold text-white shadow-soft disabled:opacity-60"
+                  className="btn-primary mt-3"
                 >
                   {busy ? 'Menyimpan…' : 'Absen sekarang'}
                 </button>
@@ -160,13 +160,13 @@ export default function AttendancePage() {
           )}
 
           {staff && (
-            <section className="rounded-lg bg-surface p-5 shadow-soft">
-              <h2 className="font-heading text-lg font-bold">
+            <section className="card">
+              <h2 className="section-title">
                 Kehadiran peserta ({staff.students.filter((s) => s.record?.status === 'HADIR').length}/
                 {staff.students.length} hadir)
               </h2>
               {staff.students.length === 0 ? (
-                <p className="mt-3 text-sm text-muted">Belum ada peserta di rombel ini.</p>
+                <p className="empty-state mt-3">👧 Belum ada peserta di rombel ini.</p>
               ) : (
                 <ul className="mt-3 divide-y divide-slate-100">
                   {staff.students.map((row) => (

@@ -1,13 +1,10 @@
 import { Router } from 'express'
 import { supabaseAdmin } from '../lib/supabase.js'
-import { requireAuth } from '../middleware/auth.js'
 import { ensureAccess, getClass } from '../lib/classAccess.js'
 import { asyncHandler, HttpError } from '../utils/http.js'
 import type { Profile } from '../types.js'
 
 const router = Router()
-router.use(requireAuth)
-
 interface ProgressItem {
   student_id: string
   full_name: string

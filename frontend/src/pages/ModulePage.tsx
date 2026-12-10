@@ -6,12 +6,9 @@ import { api } from '../lib/api'
 import { supabase } from '../lib/supabase'
 import type { ClassRow, MaterialSummary } from '../lib/types'
 
-const inputClass =
-  'w-full rounded-md border border-slate-300 bg-surface px-3 py-2 text-base outline-none focus:border-primary'
-const primaryBtn =
-  'min-h-11 rounded-md bg-primary px-4 py-2 font-semibold text-white shadow-soft disabled:opacity-60'
-const secondaryBtn =
-  'min-h-11 rounded-md border border-slate-300 bg-surface px-4 py-2 font-medium disabled:opacity-60'
+const inputClass = 'input'
+const primaryBtn = 'btn-primary'
+const secondaryBtn = 'btn-secondary'
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024
 
@@ -183,17 +180,17 @@ export default function ModulePage() {
         <p className="text-muted">Modul tidak ditemukan.</p>
       ) : (
         <div className="space-y-5">
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
+          <section className="card">
             <p className="text-xs font-medium text-primary">{data.class.name}</p>
-            <h1 className="text-2xl font-extrabold">{data.module.title}</h1>
+            <h1 className="page-title">{data.module.title}</h1>
             {data.module.description && <p className="mt-2 text-muted">{data.module.description}</p>}
           </section>
 
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
-            <h2 className="font-heading text-lg font-bold">Materi</h2>
+          <section className="card">
+            <h2 className="section-title">Materi</h2>
 
             {data.materials.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">Belum ada materi.</p>
+              <p className="empty-state mt-3">📄 Belum ada materi di modul ini.</p>
             ) : (
               <ul className="mt-3 divide-y divide-slate-100">
                 {data.materials.map((material) => (
@@ -229,7 +226,7 @@ export default function ModulePage() {
                           type="button"
                           disabled={busy}
                           onClick={() => void deleteMaterial(material)}
-                          className="min-h-11 rounded-md border border-danger/40 px-3 text-sm font-medium text-danger"
+                          className="btn-ghost-danger"
                         >
                           Hapus
                         </button>
@@ -243,8 +240,8 @@ export default function ModulePage() {
 
           {canManage && (
             <>
-              <section className="rounded-lg bg-surface p-5 shadow-soft">
-                <h2 className="font-heading text-lg font-bold">Tambah tautan</h2>
+              <section className="card">
+                <h2 className="section-title">Tambah tautan</h2>
                 <form onSubmit={addLink} className="mt-3 space-y-2">
                   <input
                     className={inputClass}
@@ -267,8 +264,8 @@ export default function ModulePage() {
                 </form>
               </section>
 
-              <section className="rounded-lg bg-surface p-5 shadow-soft">
-                <h2 className="font-heading text-lg font-bold">Unggah file</h2>
+              <section className="card">
+                <h2 className="section-title">Unggah file</h2>
                 <p className="mt-1 text-xs text-muted">Maksimal 20 MB. File hanya bisa dibuka lewat aplikasi.</p>
                 <form onSubmit={uploadFile} className="mt-3 space-y-2">
                   <input

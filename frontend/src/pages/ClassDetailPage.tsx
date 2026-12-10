@@ -3,12 +3,27 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import Shell from '../components/Shell'
 import { useAuth } from '../contexts/AuthContext'
 import { api } from '../lib/api'
-import { attendanceStatusLabel, classGroupLabel, submissionStatusLabel, type AssignmentSummary, type AttendanceSessionSummary, type ClassRow, type Member, type ModuleRow, type ProgressItem, type QuizSummary } from '../lib/types'
+import { attendanceStatusLabel, classGroupLabel, GROUP_EMOJI, submissionStatusLabel, type AssignmentSummary, type AttendanceSessionSummary, type ClassRow, type Member, type ModuleRow, type ProgressItem, type QuizSummary } from '../lib/types'
 
-const inputClass =
-  'w-full rounded-md border border-slate-300 bg-surface px-3 py-2 text-base outline-none focus:border-primary'
-const secondaryBtn =
-  'min-h-11 rounded-md border border-slate-300 bg-surface px-4 py-2 font-medium disabled:opacity-60'
+const inputClass = 'input'
+const secondaryBtn = 'btn-secondary'
+
+interface Overview {
+  class: ClassRow
+  modules: ModuleRow[]
+  assignments: AssignmentSummary[]
+  quizzes: QuizSummary[]
+  sessions: AttendanceSessionSummary[]
+  members: Member[]
+  progress: {
+    materials_done: number
+    materials_total: number
+    assignments_done: number
+    assignments_total: number
+    quizzes_done: number
+    quizzes_total: number
+  } | null
+}
 
 export default function ClassDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -40,36 +55,32 @@ export default function ClassDetailPage() {
     setLoading(true)
     setError('')
     try {
-      const result = await api<{ class: ClassRow }>(`/api/classes/${id}`)
+      // Satu endpoint: seluruh isi halaman kelas dalam satu permintaan.
+      const result = await api<Overview>(`/api/classes/${id}/overview`)
       setCls(result.class)
+      setModules(result.modules)
+      setAssignments(result.assignments)
+      setQuizzes(result.quizzes)
+      setSessions(result.sessions)
+      setMembers(result.members)
 
-      const moduleResult = await api<{ modules: ModuleRow[] }>(`/api/classes/${id}/modules`)
-      setModules(moduleResult.modules)
-
-      const [assignmentResult, quizResult] = await Promise.all([
-        api<{ assignments: AssignmentSummary[] }>(`/api/classes/${id}/assignments`),
-        api<{ quizzes: QuizSummary[] }>(`/api/classes/${id}/quizzes`),
-      ])
-      setAssignments(assignmentResult.assignments)
-      setQuizzes(quizResult.quizzes)
-
-      const sessionResult = await api<{ sessions: AttendanceSessionSummary[] }>(
-        `/api/classes/${id}/attendance-sessions`,
-      )
-      setSessions(sessionResult.sessions)
-
-      if (profile?.role === 'STUDENT') {
-        const progressResult = await api<{ items: ProgressItem[] }>(`/api/classes/${id}/progress`)
-        setMyProgress(progressResult.items[0] ?? null)
-      }
-
-      const canManage =
-        profile?.role === 'ADMIN' || result.class.teacher_id === profile?.id
-      if (canManage) {
-        const memberResult = await api<{ members: Member[] }>(`/api/classes/${id}/members`)
-        setMembers(memberResult.members)
+      if (result.progress) {
+        const done =
+          result.progress.materials_done +
+          result.progress.assignments_done +
+          result.progress.quizzes_done
+        const total =
+          result.progress.materials_total +
+          result.progress.assignments_total +
+          result.progress.quizzes_total
+        setMyProgress({
+          ...result.progress,
+          student_id: profile?.id ?? '',
+          full_name: profile?.full_name ?? '',
+          percent: total === 0 ? 0 : Math.round((done / total) * 100),
+        })
       } else {
-        setMembers([])
+        setMyProgress(null)
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat kelas')
@@ -294,38 +305,43 @@ export default function ClassDetailPage() {
         <p className="text-muted">Kelas tidak ditemukan.</p>
       ) : (
         <div className="space-y-5">
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-extrabold">{cls.name}</h1>
-              {cls.is_archived && (
-                <span className="rounded-full bg-danger/10 px-3 py-1 text-xs font-medium text-danger">
-                  Arsip
-                </span>
-              )}
+          <section className="card">
+            <div className="flex items-start gap-3">
+              <span
+                aria-hidden
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-primary/10 text-3xl"
+              >
+                {GROUP_EMOJI[cls.target_class_group] ?? '📘'}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="page-title">{cls.name}</h1>
+                  {cls.is_archived && (
+                    <span className="badge bg-danger/10 text-danger">📦 Arsip</span>
+                  )}
+                </div>
+                <p className="mt-1 text-sm font-medium text-primary">
+                  {classGroupLabel(cls.target_class_group)}
+                  {(cls.period_start || cls.period_end) &&
+                    ` · ${cls.period_start ?? '—'} s/d ${cls.period_end ?? '—'}`}
+                </p>
+              </div>
             </div>
-            <p className="mt-1 text-sm font-medium text-primary">
-              {classGroupLabel(cls.target_class_group)}
-            </p>
-            {(cls.period_start || cls.period_end) && (
-              <p className="mt-1 text-sm text-muted">
-                {cls.period_start ?? '—'} s/d {cls.period_end ?? '—'}
-              </p>
-            )}
-            {cls.description && <p className="mt-2 text-muted">{cls.description}</p>}
+            {cls.description && <p className="mt-3 text-muted">{cls.description}</p>}
             {canManage && (
               <Link
                 to={`/classes/${cls.id}/grades`}
-                className="mt-3 inline-block text-sm font-medium text-primary"
+                className="btn-secondary mt-4 !min-h-9 !px-3 text-sm"
               >
-                📊 Rekap nilai →
+                📊 Rekap nilai
               </Link>
             )}
           </section>
 
           {profile?.role === 'STUDENT' && myProgress && (
-            <section className="rounded-lg bg-surface p-5 shadow-soft">
+            <section className="card">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-heading text-lg font-bold">Progres belajarmu</h2>
+                <h2 className="section-title">Progres belajarmu</h2>
                 <span className="font-heading text-xl font-extrabold text-primary">
                   {myProgress.percent}%
                 </span>
@@ -359,8 +375,8 @@ export default function ClassDetailPage() {
             </section>
           )}
 
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
-            <h2 className="font-heading text-lg font-bold">Modul pembelajaran</h2>
+          <section className="card">
+            <h2 className="section-title">Modul pembelajaran</h2>
 
             {canManage && (
               <form onSubmit={createModule} className="mt-3 space-y-2">
@@ -385,7 +401,7 @@ export default function ClassDetailPage() {
             )}
 
             {modules.length === 0 ? (
-              <p className="mt-4 text-sm text-muted">Belum ada modul.</p>
+              <p className="empty-state mt-4">📘 Belum ada modul. Tambahkan modul pertama untuk mulai mengajar.</p>
             ) : (
               <ol className="mt-4 space-y-2">
                 {modules.map((mod, index) => (
@@ -408,7 +424,7 @@ export default function ClassDetailPage() {
                             type="button"
                             disabled={busy || index === 0}
                             onClick={() => void moveModule(index, -1)}
-                            className="min-h-9 rounded-md border border-slate-300 px-2 text-sm disabled:opacity-30"
+                            className="btn-ghost"
                             aria-label="Naikkan modul"
                           >
                             ↑
@@ -417,7 +433,7 @@ export default function ClassDetailPage() {
                             type="button"
                             disabled={busy || index === modules.length - 1}
                             onClick={() => void moveModule(index, 1)}
-                            className="min-h-9 rounded-md border border-slate-300 px-2 text-sm disabled:opacity-30"
+                            className="btn-ghost"
                             aria-label="Turunkan modul"
                           >
                             ↓
@@ -426,7 +442,7 @@ export default function ClassDetailPage() {
                             type="button"
                             disabled={busy}
                             onClick={() => void deleteModule(mod.id, mod.title)}
-                            className="min-h-9 rounded-md border border-danger/40 px-2 text-sm text-danger"
+                            className="btn-ghost-danger"
                             aria-label="Hapus modul"
                           >
                             Hapus
@@ -440,8 +456,8 @@ export default function ClassDetailPage() {
             )}
           </section>
 
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
-            <h2 className="font-heading text-lg font-bold">Tugas</h2>
+          <section className="card">
+            <h2 className="section-title">Tugas</h2>
 
             {canManage && (
               <form onSubmit={createAssignment} className="mt-3 space-y-2">
@@ -475,7 +491,7 @@ export default function ClassDetailPage() {
             )}
 
             {assignments.length === 0 ? (
-              <p className="mt-4 text-sm text-muted">Belum ada tugas.</p>
+              <p className="empty-state mt-4">📝 Belum ada tugas.</p>
             ) : (
               <ul className="mt-4 space-y-2">
                 {assignments.map((assignment) => (
@@ -499,7 +515,7 @@ export default function ClassDetailPage() {
                           type="button"
                           disabled={busy}
                           onClick={() => void deleteAssignment(assignment.id, assignment.title)}
-                          className="min-h-9 rounded-md border border-danger/40 px-2 text-sm text-danger"
+                          className="btn-ghost-danger"
                         >
                           Hapus
                         </button>
@@ -511,8 +527,8 @@ export default function ClassDetailPage() {
             )}
           </section>
 
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
-            <h2 className="font-heading text-lg font-bold">Kuis</h2>
+          <section className="card">
+            <h2 className="section-title">Kuis</h2>
 
             {canManage && (
               <form onSubmit={createQuiz} className="mt-3 space-y-2">
@@ -530,7 +546,7 @@ export default function ClassDetailPage() {
             )}
 
             {quizzes.length === 0 ? (
-              <p className="mt-4 text-sm text-muted">Belum ada kuis.</p>
+              <p className="empty-state mt-4">🎯 Belum ada kuis.</p>
             ) : (
               <ul className="mt-4 space-y-2">
                 {quizzes.map((quiz) => (
@@ -540,9 +556,7 @@ export default function ClassDetailPage() {
                         <p className="font-medium">
                           {quiz.title}
                           {!quiz.is_published && (
-                            <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-muted">
-                              Draf
-                            </span>
+                            <span className="badge ml-2 bg-slate-100 text-muted">Draf</span>
                           )}
                         </p>
                         <p className="text-xs text-muted">
@@ -561,7 +575,7 @@ export default function ClassDetailPage() {
                           type="button"
                           disabled={busy}
                           onClick={() => void deleteQuiz(quiz.id, quiz.title)}
-                          className="min-h-9 rounded-md border border-danger/40 px-2 text-sm text-danger"
+                          className="btn-ghost-danger"
                         >
                           Hapus
                         </button>
@@ -573,8 +587,8 @@ export default function ClassDetailPage() {
             )}
           </section>
 
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
-            <h2 className="font-heading text-lg font-bold">Absensi</h2>
+          <section className="card">
+            <h2 className="section-title">Absensi</h2>
 
             {canManage && (
               <form onSubmit={createAttendance} className="mt-3 space-y-2">
@@ -612,7 +626,7 @@ export default function ClassDetailPage() {
             )}
 
             {sessions.length === 0 ? (
-              <p className="mt-4 text-sm text-muted">Belum ada sesi absensi.</p>
+              <p className="empty-state mt-4">🗓️ Belum ada sesi absensi.</p>
             ) : (
               <ul className="mt-4 space-y-2">
                 {sessions.map((item) => (
@@ -642,7 +656,7 @@ export default function ClassDetailPage() {
                           type="button"
                           disabled={busy}
                           onClick={() => void deleteSession(item.id, item.title)}
-                          className="min-h-9 rounded-md border border-danger/40 px-2 text-sm text-danger"
+                          className="btn-ghost-danger"
                         >
                           Hapus
                         </button>
@@ -655,8 +669,8 @@ export default function ClassDetailPage() {
           </section>
 
           {canManage && (
-            <section className="rounded-lg bg-surface p-5 shadow-soft">
-              <h2 className="font-heading text-lg font-bold">
+            <section className="card">
+              <h2 className="section-title">
                 Anggota otomatis ({members.length})
               </h2>
               <p className="mt-1 text-sm text-muted">
@@ -664,7 +678,7 @@ export default function ClassDetailPage() {
                 Ubah rombel siswa lewat menu Kelola Akun.
               </p>
               {members.length === 0 ? (
-                <p className="mt-4 text-sm text-muted">Belum ada siswa di rombel ini.</p>
+                <p className="empty-state mt-4">👧 Belum ada siswa di rombel ini.</p>
               ) : (
                 <ul className="mt-4 divide-y divide-slate-100">
                   {members.map((member) => (
@@ -690,8 +704,8 @@ export default function ClassDetailPage() {
           )}
 
           {isAdmin && (
-            <section className="rounded-lg bg-surface p-5 shadow-soft">
-              <h2 className="font-heading text-lg font-bold">Pengaturan kelas</h2>
+            <section className="card">
+              <h2 className="section-title">Pengaturan kelas</h2>
               <button
                 type="button"
                 disabled={busy}
@@ -705,7 +719,7 @@ export default function ClassDetailPage() {
 
           {isAdmin && (
             <section className="rounded-lg border border-danger/30 bg-danger/5 p-5">
-              <h2 className="font-heading text-lg font-bold text-danger">Hapus kelas</h2>
+              <h2 className="section-title text-danger">Hapus kelas</h2>
               <p className="mt-1 text-sm text-muted">
                 Tindakan ini permanen dan memerlukan konfirmasi. Pertimbangkan arsip.
               </p>

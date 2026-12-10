@@ -99,12 +99,12 @@ export default function GradesPage() {
         <p className="text-muted">Kelas tidak ditemukan.</p>
       ) : (
         <div className="space-y-5">
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
-            <h1 className="text-2xl font-extrabold">Rekap nilai</h1>
+          <section className="card">
+            <h1 className="page-title">Rekap nilai</h1>
             <p className="mt-1 text-sm text-muted">{data.class.name}</p>
           </section>
 
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
+          <section className="card">
             {data.students.length === 0 ? (
               <p className="text-sm text-muted">Belum ada peserta di rombel ini.</p>
             ) : (
@@ -115,12 +115,12 @@ export default function GradesPage() {
                       <th className="whitespace-nowrap py-2 pr-3 font-semibold">Peserta</th>
                       {data.assignments.map((a) => (
                         <th key={a.id} className="whitespace-nowrap py-2 pr-3 font-semibold">
-                          📝 {a.title}
+                          {a.title}
                         </th>
                       ))}
                       {data.quizzes.map((q) => (
                         <th key={q.id} className="whitespace-nowrap py-2 pr-3 font-semibold">
-                          🎯 {q.title}
+                          {q.title}
                         </th>
                       ))}
                       <th className="whitespace-nowrap py-2 pr-3 font-semibold">Rata-rata</th>
@@ -166,8 +166,8 @@ export default function GradesPage() {
             </p>
           </section>
 
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
-            <h2 className="font-heading text-lg font-bold">Progres belajar</h2>
+          <section className="card">
+            <h2 className="section-title">Progres belajar</h2>
             {progress.length === 0 ? (
               <p className="mt-3 text-sm text-muted">Belum ada peserta di rombel ini.</p>
             ) : (

@@ -11,10 +11,8 @@ import {
   type SubmissionSummary,
 } from '../lib/types'
 
-const inputClass =
-  'w-full rounded-md border border-slate-300 bg-surface px-3 py-2 text-base outline-none focus:border-primary'
-const primaryBtn =
-  'min-h-11 rounded-md bg-primary px-4 py-2 font-semibold text-white shadow-soft disabled:opacity-60'
+const inputClass = 'input'
+const primaryBtn = 'btn-primary'
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024
 
@@ -127,9 +125,9 @@ export default function AssignmentPage() {
         <p className="text-muted">Tugas tidak ditemukan.</p>
       ) : (
         <div className="space-y-5">
-          <section className="rounded-lg bg-surface p-5 shadow-soft">
+          <section className="card">
             <p className="text-xs font-medium text-primary">{data.class.name}</p>
-            <h1 className="text-2xl font-extrabold">{data.assignment.title}</h1>
+            <h1 className="page-title">{data.assignment.title}</h1>
             <p className="mt-1 text-sm text-muted">
               {data.assignment.due_at
                 ? `Tenggat ${new Date(data.assignment.due_at).toLocaleString('id-ID')}`
@@ -141,9 +139,9 @@ export default function AssignmentPage() {
           </section>
 
           {isStudent && (
-            <section className="rounded-lg bg-surface p-5 shadow-soft">
+            <section className="card">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-heading text-lg font-bold">Jawabanmu</h2>
+                <h2 className="section-title">Jawabanmu</h2>
                 {data.submission && (
                   <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium">
                     {submissionStatusLabel(data.submission.status)}
@@ -207,12 +205,12 @@ export default function AssignmentPage() {
           )}
 
           {canManage && (
-            <section className="rounded-lg bg-surface p-5 shadow-soft">
-              <h2 className="font-heading text-lg font-bold">
+            <section className="card">
+              <h2 className="section-title">
                 Kiriman peserta ({data.submissions?.length ?? 0})
               </h2>
               {(data.submissions?.length ?? 0) === 0 ? (
-                <p className="mt-3 text-sm text-muted">Belum ada yang mengumpulkan.</p>
+                <p className="empty-state mt-3">📭 Belum ada yang mengumpulkan.</p>
               ) : (
                 <ul className="mt-3 divide-y divide-slate-100">
                   {data.submissions!.map((submission) => (

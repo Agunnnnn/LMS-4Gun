@@ -1,14 +1,11 @@
 import { Router } from 'express'
 import crypto from 'node:crypto'
 import { supabaseAdmin } from '../lib/supabase.js'
-import { requireAuth } from '../middleware/auth.js'
 import { ensureAccess, ensureManage, getClass } from '../lib/classAccess.js'
 import { asyncHandler, HttpError, optionalString, requiredString } from '../utils/http.js'
 import type { Profile } from '../types.js'
 
 const router = Router()
-router.use(requireAuth)
-
 const BUCKET = process.env.SUPABASE_STORAGE_BUCKET ?? 'nextlearn-files'
 const MAX_FILE_BYTES = 20 * 1024 * 1024
 const SIGNED_URL_TTL = 3600

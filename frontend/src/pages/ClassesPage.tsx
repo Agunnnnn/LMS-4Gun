@@ -3,13 +3,10 @@ import { Link } from 'react-router-dom'
 import Shell from '../components/Shell'
 import { useAuth } from '../contexts/AuthContext'
 import { api } from '../lib/api'
-import { CLASS_GROUPS, classGroupLabel, type ClassGroup, type ClassRow, type Profile } from '../lib/types'
+import { CLASS_GROUPS, classGroupLabel, GROUP_EMOJI, type ClassGroup, type ClassRow, type Profile } from '../lib/types'
 
-const inputClass =
-  'w-full rounded-md border border-slate-300 bg-surface px-3 py-2 text-base outline-none focus:border-primary'
-const primaryBtn =
-  'min-h-11 rounded-md bg-primary px-4 py-2 font-semibold text-white shadow-soft disabled:opacity-60'
-
+const inputClass = 'input'
+const primaryBtn = 'btn-primary'
 interface Stats {
   role: 'ADMIN' | 'TEACHER'
   students: number
@@ -20,7 +17,8 @@ interface Stats {
   openSessions?: number
 }
 
-export default function ClassesPage() {  const { profile } = useAuth()
+export default function ClassesPage() {
+  const { profile } = useAuth()
   const isAdmin = profile?.role === 'ADMIN'
 
   const [classes, setClasses] = useState<ClassRow[]>([])
@@ -100,8 +98,17 @@ export default function ClassesPage() {  const { profile } = useAuth()
 
   return (
     <Shell>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold">Kelas</h1>
+      <div className="mb-4">
+        <h1 className="page-title">
+          {profile?.role === 'STUDENT' && profile.full_name
+            ? `Halo, ${profile.full_name.split(' ')[0]} 👋`
+            : 'Kelas'}
+        </h1>
+        <p className="mt-1 text-sm text-muted">
+          {profile?.role === 'STUDENT'
+            ? 'Ini kelas yang bisa kamu pelajari.'
+            : 'Ringkasan dan daftar kelas.'}
+        </p>
       </div>
 
       {error && <p className="mb-4 text-sm font-medium text-danger">{error}</p>}
@@ -110,24 +117,24 @@ export default function ClassesPage() {  const { profile } = useAuth()
         <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {stats.role === 'ADMIN' ? (
             <>
-              <StatCard label="Peserta" value={stats.students} />
-              <StatCard label="Pengajar" value={stats.teachers ?? 0} />
-              <StatCard label="Kelas aktif" value={stats.classes - (stats.archived ?? 0)} />
-              <StatCard label="Belum dinilai" value={stats.ungradedSubmissions} />
+              <StatCard label="Peserta" value={stats.students} tone="primary" />
+              <StatCard label="Pengajar" value={stats.teachers ?? 0} tone="accent" />
+              <StatCard label="Kelas aktif" value={stats.classes - (stats.archived ?? 0)} tone="success" />
+              <StatCard label="Belum dinilai" value={stats.ungradedSubmissions} tone="coral" />
             </>
           ) : (
             <>
-              <StatCard label="Kelas diampu" value={stats.classes} />
-              <StatCard label="Peserta" value={stats.students} />
-              <StatCard label="Belum dinilai" value={stats.ungradedSubmissions} />
-              <StatCard label="Sesi absensi dibuka" value={stats.openSessions ?? 0} />
+              <StatCard label="Kelas diampu" value={stats.classes} tone="primary" />
+              <StatCard label="Peserta" value={stats.students} tone="accent" />
+              <StatCard label="Belum dinilai" value={stats.ungradedSubmissions} tone="coral" />
+              <StatCard label="Sesi absensi dibuka" value={stats.openSessions ?? 0} tone="success" />
             </>
           )}
         </section>
       )}
 
       {profile?.role === 'STUDENT' && (
-        <p className="mb-4 rounded-lg bg-surface p-4 text-sm text-muted shadow-soft">
+        <p className="mb-4 rounded-lg bg-primary/5 p-4 text-sm text-muted shadow-soft">
           Kelas muncul otomatis sesuai rombelmu
           {profile.class_group ? ` (${classGroupLabel(profile.class_group)})` : ''}.
           {!profile.class_group && ' Hubungi admin sekolah untuk mengatur rombel akunmu.'}
@@ -135,8 +142,8 @@ export default function ClassesPage() {  const { profile } = useAuth()
       )}
 
       {isAdmin && (
-        <form onSubmit={createClass} className="mb-6 space-y-3 rounded-lg bg-surface p-4 shadow-soft">
-          <h2 className="font-heading text-lg font-bold">Buat kelas baru</h2>
+        <form onSubmit={createClass} className="card mb-6 space-y-3">
+          <h2 className="section-title">Buat kelas baru</h2>
           <input
             className={inputClass}
             placeholder="Nama kelas (mis. Matematika Kelas 4)"
@@ -201,29 +208,50 @@ export default function ClassesPage() {  const { profile } = useAuth()
       {loading ? (
         <p className="text-muted">Memuat…</p>
       ) : classes.length === 0 ? (
-        <p className="rounded-lg bg-surface p-4 text-muted shadow-soft">Belum ada kelas.</p>
+        <div className="empty-state">
+          <p className="text-2xl" aria-hidden>
+            📚
+          </p>
+          <p className="mt-2 font-medium text-ink">Belum ada kelas</p>
+          <p className="mt-1">
+            {isAdmin ? 'Buat kelas pertamamu lewat formulir di atas.' : 'Nanti kelas akan muncul di sini.'}
+          </p>
+        </div>
       ) : (
         <ul className="space-y-3">
           {classes.map((item) => (
             <li key={item.id}>
               <Link
                 to={`/classes/${item.id}`}
-                className="block rounded-lg bg-surface p-4 shadow-soft hover:shadow-brutal"
+                className="group flex items-start gap-3 rounded-lg bg-surface p-4 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-brutal"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-heading text-lg font-bold">{item.name}</h3>
-                  {item.is_archived && (
-                    <span className="rounded-full bg-danger/10 px-3 py-1 text-xs font-medium text-danger">
-                      Arsip
-                    </span>
+                <span
+                  aria-hidden
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-primary/10 text-2xl"
+                >
+                  {GROUP_EMOJI[item.target_class_group] ?? '📘'}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-heading text-lg font-bold group-hover:text-primary">
+                      {item.name}
+                    </h3>
+                    {item.is_archived && (
+                      <span className="badge bg-danger/10 text-danger">Arsip</span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-sm text-muted">
+                    {classGroupLabel(item.target_class_group)}
+                    {(item.period_start || item.period_end) &&
+                      ` · ${item.period_start ?? '—'} s/d ${item.period_end ?? '—'}`}
+                  </p>
+                  {item.description && (
+                    <p className="mt-1 line-clamp-2 text-sm text-muted">{item.description}</p>
                   )}
                 </div>
-                <p className="mt-1 text-sm text-muted">
-                  {classGroupLabel(item.target_class_group)}
-                  {(item.period_start || item.period_end) &&
-                    ` · ${item.period_start ?? '—'} s/d ${item.period_end ?? '—'}`}
-                </p>
-                {item.description && <p className="mt-1 text-sm text-muted">{item.description}</p>}
+                <span aria-hidden className="self-center text-muted transition-transform group-hover:translate-x-0.5">
+                  →
+                </span>
               </Link>
             </li>
           ))}
@@ -233,11 +261,25 @@ export default function ClassesPage() {  const { profile } = useAuth()
   )
 }
 
-function StatCard({ label, value }: { label: string; value: number }) {
+function StatCard({
+  label,
+  value,
+  tone = 'primary',
+}: {
+  label: string
+  value: number
+  tone?: 'primary' | 'accent' | 'success' | 'coral'
+}) {
+  const tones = {
+    primary: 'bg-primary/10 text-primary',
+    accent: 'bg-accent/25 text-ink',
+    success: 'bg-success/10 text-success',
+    coral: 'bg-coral/10 text-coral',
+  }
   return (
     <div className="rounded-lg bg-surface p-4 shadow-soft">
-      <p className="font-heading text-2xl font-extrabold text-primary">{value}</p>
-      <p className="mt-1 text-xs text-muted">{label}</p>
+      <span className={`badge ${tones[tone]}`}>{label}</span>
+      <p className="mt-2 font-heading text-2xl font-extrabold">{value}</p>
     </div>
   )
 }
