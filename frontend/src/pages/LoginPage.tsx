@@ -66,7 +66,7 @@ export default function LoginPage() {
     setNotice('')
     setQuickBusy(account.email)
     try {
-      await loginAs(account.email)
+      await loginAs(account.email, account)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal masuk')
     } finally {

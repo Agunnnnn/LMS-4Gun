@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -14,7 +15,7 @@ interface AuthContextValue {
   profile: Profile | null
   loading: boolean
   login: (email: string, password: string) => Promise<void>
-  loginAs: (email: string) => Promise<void>
+  loginAs: (email: string, hint?: Omit<Profile, 'id' | 'is_active'>) => Promise<void>
   logout: () => Promise<void>
   refreshProfile: () => Promise<void>
 }
@@ -24,15 +25,24 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
+  // Login dan onAuthStateChange bisa memanggil refresh bersamaan; satu permintaan saja.
+  const pendingProfile = useRef<Promise<void> | null>(null)
 
   const refreshProfile = useCallback(async () => {
-    try {
-      const me = await api<Profile>('/api/me')
-      setProfile(me)
-    } catch {
-      setProfile(null)
-      await supabase?.auth.signOut()
-    }
+    if (pendingProfile.current) return pendingProfile.current
+    const run = (async () => {
+      try {
+        const me = await api<Profile>('/api/me')
+        setProfile(me)
+      } catch {
+        setProfile(null)
+        await supabase?.auth.signOut()
+      } finally {
+        pendingProfile.current = null
+      }
+    })()
+    pendingProfile.current = run
+    return run
   }, [])
 
   useEffect(() => {
@@ -73,14 +83,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // shortc: login cepat mode dev lewat magic link, hanya dipakai halaman login dev
   const loginAs = useCallback(
-    async (email: string) => {
+    async (email: string, hint?: Omit<Profile, 'id' | 'is_active'>) => {
       if (!supabase) throw new Error('Supabase belum dikonfigurasi.')
       const { token_hash } = await api<{ token_hash: string }>('/dev/login', {
         method: 'POST',
         body: JSON.stringify({ email }),
       })
-      const { error } = await supabase.auth.verifyOtp({ token_hash, type: 'magiclink' })
-      if (error) throw new Error('Gagal masuk sebagai akun uji.')
+      const { data, error } = await supabase.auth.verifyOtp({ token_hash, type: 'magiclink' })
+      if (error || !data.user) throw new Error('Gagal masuk sebagai akun uji.')
+      // Data akun demo sudah diketahui: tampilkan langsung, lalu segarkan di latar belakang.
+      if (hint) setProfile({ ...hint, id: data.user.id, is_active: true })
       await refreshProfile()
     },
     [refreshProfile],
