@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import ThemeToggle from './ThemeToggle'
 import { useAuth } from '../contexts/AuthContext'
 import { roleLabel } from '../lib/types'
 
@@ -33,7 +34,8 @@ export default function Shell({ children }: { children: ReactNode }) {
             )}
           </nav>
 
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex items-center gap-2 text-sm">
+            <ThemeToggle />
             <span className="hidden text-muted sm:inline">
               {profile?.full_name} · {roleLabel(profile?.role)}
             </span>

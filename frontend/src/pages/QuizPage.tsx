@@ -159,7 +159,7 @@ export default function QuizPage() {
     <Shell>
       <Link
         to={data ? `/classes/${data.class.id}` : '/'}
-        className="mb-4 inline-block text-sm font-medium text-primary"
+        className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-primary"
       >
         ← Kembali ke kelas
       </Link>
@@ -174,10 +174,10 @@ export default function QuizPage() {
         <div className="space-y-5">
           <section className="card">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="w-full text-xs font-medium text-primary">{data.class.name}</p>
+              <p className="w-full text-sm font-medium text-primary">{data.class.name}</p>
               <h1 className="page-title">{data.quiz.title}</h1>
               {!data.quiz.is_published && (
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-muted">
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-muted">
                   Draf
                 </span>
               )}
@@ -229,7 +229,7 @@ export default function QuizPage() {
                           type="button"
                           disabled={busy}
                           onClick={() => void deleteQuestion(q.id)}
-                          className="shrink-0 text-sm font-medium text-danger"
+                          className="btn-ghost-danger shrink-0"
                         >
                           Hapus
                         </button>
@@ -238,21 +238,32 @@ export default function QuizPage() {
 
                     {isStudent && !data.attempt ? (
                       <div className="mt-2 space-y-1">
-                        {q.options.map((option) => (
-                          <label key={option.key} className="flex items-center gap-2 text-sm">
-                            <input
-                              type="radio"
-                              name={q.id}
-                              checked={answers[q.id] === option.key}
-                              onChange={() =>
-                                setAnswers((current) => ({ ...current, [q.id]: option.key }))
-                              }
-                            />
-                            <span>
-                              {option.key}. {option.text}
-                            </span>
-                          </label>
-                        ))}
+                        {q.options.map((option) => {
+                          const selected = answers[q.id] === option.key
+                          return (
+                            <label
+                              key={option.key}
+                              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-md border p-3 text-base transition-colors ${
+                                selected
+                                  ? 'border-primary bg-primary/5 font-medium'
+                                  : 'border-slate-200 hover:bg-slate-50'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name={q.id}
+                                className="h-5 w-5 accent-primary"
+                                checked={selected}
+                                onChange={() =>
+                                  setAnswers((current) => ({ ...current, [q.id]: option.key }))
+                                }
+                              />
+                              <span>
+                                {option.key}. {option.text}
+                              </span>
+                            </label>
+                          )
+                        })}
                       </div>
                     ) : (
                       <ul className="mt-2 space-y-1 text-sm">
@@ -353,7 +364,7 @@ export default function QuizPage() {
                     <li key={row.id} className="flex items-center justify-between gap-3 py-2">
                       <div>
                         <p className="font-medium">{row.student_name}</p>
-                        <p className="text-xs text-muted">
+                        <p className="text-sm text-muted">
                           {row.student_email} ·{' '}
                           {new Date(row.submitted_at).toLocaleString('id-ID')}
                         </p>

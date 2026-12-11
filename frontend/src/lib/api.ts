@@ -1,6 +1,7 @@
 import { supabase } from './supabase'
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
+// Default relatif: Vite mem-proxy /api ke backend, jadi tetap jalan dari laptop lain.
+const API_URL = import.meta.env.VITE_API_URL ?? ''
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!supabase) throw new Error('Supabase belum dikonfigurasi. Isi .env terlebih dahulu.')

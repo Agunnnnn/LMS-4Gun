@@ -100,7 +100,7 @@ export default function AttendancePage() {
     <Shell>
       <Link
         to={cls ? `/classes/${cls.id}` : '/'}
-        className="mb-4 inline-block text-sm font-medium text-primary"
+        className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-primary"
       >
         ← Kembali ke kelas
       </Link>
@@ -114,11 +114,11 @@ export default function AttendancePage() {
       ) : (
         <div className="space-y-5">
           <section className="card">
-            <p className="text-xs font-medium text-primary">{cls.name}</p>
+            <p className="text-sm font-medium text-primary">{cls.name}</p>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="page-title">{session.title}</h1>
               <span
-                className={`rounded-full px-3 py-1 text-xs font-medium ${
+                className={`rounded-full px-3 py-1 text-sm font-medium ${
                   isOpen ? 'bg-success/10 text-success' : 'bg-slate-100 text-muted'
                 }`}
               >
@@ -138,7 +138,7 @@ export default function AttendancePage() {
                 {attendanceStatusLabel(student.record?.status)}
               </p>
               {student.record?.recorded_at && (
-                <p className="text-xs text-muted">
+                <p className="text-sm text-muted">
                   Dicatat {new Date(student.record.recorded_at).toLocaleString('id-ID')}
                   {student.record.is_auto ? ' (otomatis)' : ''}
                 </p>
@@ -148,7 +148,7 @@ export default function AttendancePage() {
                   type="button"
                   disabled={busy}
                   onClick={() => void checkIn()}
-                  className="btn-primary mt-3"
+                  className="btn-primary mt-3 w-full text-base sm:w-auto"
                 >
                   {busy ? 'Menyimpan…' : 'Absen sekarang'}
                 </button>
@@ -173,13 +173,13 @@ export default function AttendancePage() {
                     <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                       <div>
                         <p className="font-medium">{row.full_name || row.email}</p>
-                        <p className="text-xs text-muted">
+                        <p className="text-sm text-muted">
                           {attendanceStatusLabel(row.record?.status)}
                           {row.record?.is_auto ? ' · otomatis' : ''}
                         </p>
                       </div>
                       <select
-                        className="min-h-9 rounded-md border border-slate-300 bg-surface px-2 text-sm"
+                        className="min-h-11 rounded-md border border-slate-300 bg-surface px-2 text-sm"
                         disabled={busy}
                         value={row.record?.status ?? ''}
                         onChange={(e) =>

@@ -5,16 +5,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: '#FFFDF7',
-        surface: '#FFFFFF',
-        ink: '#1F2937',
-        muted: '#6B7280',
-        primary: '#4D96FF',
-        accent: '#FFD93D',
-        coral: '#FF6B6B',
-        success: '#22C55E',
-        warning: '#F59E0B',
-        danger: '#EF4444',
+        bg: 'rgb(var(--c-bg) / <alpha-value>)',
+        surface: 'rgb(var(--c-surface) / <alpha-value>)',
+        ink: 'rgb(var(--c-ink) / <alpha-value>)',
+        muted: 'rgb(var(--c-muted) / <alpha-value>)',
+        primary: 'rgb(var(--c-primary) / <alpha-value>)',
+        accent: 'rgb(var(--c-accent) / <alpha-value>)',
+        coral: 'rgb(var(--c-coral) / <alpha-value>)',
+        success: 'rgb(var(--c-success) / <alpha-value>)',
+        warning: 'rgb(var(--c-warning) / <alpha-value>)',
+        danger: 'rgb(var(--c-danger) / <alpha-value>)',
       },
       fontFamily: {
         heading: ['Nunito', 'system-ui', 'sans-serif'],

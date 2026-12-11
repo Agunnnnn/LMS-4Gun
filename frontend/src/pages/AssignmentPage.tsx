@@ -112,7 +112,7 @@ export default function AssignmentPage() {
     <Shell>
       <Link
         to={data ? `/classes/${data.class.id}` : '/'}
-        className="mb-4 inline-block text-sm font-medium text-primary"
+        className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-primary"
       >
         ← Kembali ke kelas
       </Link>
@@ -126,7 +126,7 @@ export default function AssignmentPage() {
       ) : (
         <div className="space-y-5">
           <section className="card">
-            <p className="text-xs font-medium text-primary">{data.class.name}</p>
+            <p className="text-sm font-medium text-primary">{data.class.name}</p>
             <h1 className="page-title">{data.assignment.title}</h1>
             <p className="mt-1 text-sm text-muted">
               {data.assignment.due_at
@@ -143,7 +143,7 @@ export default function AssignmentPage() {
               <div className="flex items-center justify-between gap-2">
                 <h2 className="section-title">Jawabanmu</h2>
                 {data.submission && (
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium">
+                  <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium">
                     {submissionStatusLabel(data.submission.status)}
                   </span>
                 )}
@@ -180,7 +180,7 @@ export default function AssignmentPage() {
                     onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                   />
                   {data.submission?.file_path && !file && (
-                    <p className="text-xs text-muted">File sebelumnya tetap tersimpan bila tidak diganti.</p>
+                    <p className="text-sm text-muted">File sebelumnya tetap tersimpan bila tidak diganti.</p>
                   )}
                   <button type="submit" disabled={busy} className={primaryBtn}>
                     {busy
@@ -218,7 +218,7 @@ export default function AssignmentPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <p className="font-medium">{submission.student_name}</p>
-                          <p className="text-xs text-muted">
+                          <p className="text-sm text-muted">
                             {submission.student_email} ·{' '}
                             {new Date(submission.submitted_at).toLocaleString('id-ID')} ·{' '}
                             {submissionStatusLabel(submission.status)}
@@ -308,7 +308,7 @@ function GradeForm({
           value={score}
           onChange={(e) => setScore(e.target.value)}
         />
-        <span className="text-xs text-muted">0–100</span>
+        <span className="text-sm text-muted">0–100</span>
       </div>
       <input
         className="w-full rounded-md border border-slate-300 px-2 py-1 text-sm"
@@ -316,7 +316,7 @@ function GradeForm({
         value={feedback}
         onChange={(e) => setFeedback(e.target.value)}
       />
-      {error && <p className="text-xs font-medium text-danger">{error}</p>}
+      {error && <p className="text-sm font-medium text-danger">{error}</p>}
       <button
         type="submit"
         disabled={busy}

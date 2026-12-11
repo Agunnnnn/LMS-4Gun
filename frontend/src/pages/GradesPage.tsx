@@ -86,7 +86,7 @@ export default function GradesPage() {
     <Shell>
       <Link
         to={data ? `/classes/${data.class.id}` : '/'}
-        className="mb-4 inline-block text-sm font-medium text-primary"
+        className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-primary"
       >
         ← Kembali ke kelas
       </Link>
@@ -161,7 +161,7 @@ export default function GradesPage() {
                 </table>
               </div>
             )}
-            <p className="mt-3 text-xs text-muted">
+            <p className="mt-3 text-sm text-muted">
               Tugas tampil setelah dinilai. Kuis tampil setelah dikerjakan. Rata-rata memakai skala 0–100.
             </p>
           </section>
@@ -184,7 +184,7 @@ export default function GradesPage() {
                         style={{ width: `${item.percent}%` }}
                       />
                     </div>
-                    <p className="mt-1 text-xs text-muted">
+                    <p className="mt-1 text-sm text-muted">
                       Materi {item.materials_done}/{item.materials_total} · Tugas{' '}
                       {item.assignments_done}/{item.assignments_total} · Kuis{' '}
                       {item.quizzes_done}/{item.quizzes_total}

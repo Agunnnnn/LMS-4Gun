@@ -167,7 +167,7 @@ export default function ModulePage() {
     <Shell>
       <Link
         to={data ? `/classes/${data.class.id}` : '/'}
-        className="mb-4 inline-block text-sm font-medium text-primary"
+        className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-primary"
       >
         ← Kembali ke kelas
       </Link>
@@ -181,7 +181,7 @@ export default function ModulePage() {
       ) : (
         <div className="space-y-5">
           <section className="card">
-            <p className="text-xs font-medium text-primary">{data.class.name}</p>
+            <p className="text-sm font-medium text-primary">{data.class.name}</p>
             <h1 className="page-title">{data.module.title}</h1>
             {data.module.description && <p className="mt-2 text-muted">{data.module.description}</p>}
           </section>
@@ -200,7 +200,7 @@ export default function ModulePage() {
                         {material.type === 'FILE' ? '📄' : '🔗'} {material.title}
                       </p>
                       {material.completed && (
-                        <p className="text-xs font-medium text-success">Selesai</p>
+                        <p className="text-sm font-medium text-success">Selesai</p>
                       )}
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -266,7 +266,7 @@ export default function ModulePage() {
 
               <section className="card">
                 <h2 className="section-title">Unggah file</h2>
-                <p className="mt-1 text-xs text-muted">Maksimal 20 MB. File hanya bisa dibuka lewat aplikasi.</p>
+                <p className="mt-1 text-sm text-muted">Maksimal 20 MB. File hanya bisa dibuka lewat aplikasi.</p>
                 <form onSubmit={uploadFile} className="mt-3 space-y-2">
                   <input
                     className={inputClass}

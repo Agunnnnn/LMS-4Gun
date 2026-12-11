@@ -25,6 +25,8 @@ interface Overview {
   } | null
 }
 
+type TabKey = 'modules' | 'assignments' | 'quizzes' | 'attendance' | 'members' | 'settings'
+
 export default function ClassDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -46,6 +48,7 @@ export default function ClassDetailPage() {
   const [attStart, setAttStart] = useState('')
   const [attEnd, setAttEnd] = useState('')
   const [myProgress, setMyProgress] = useState<ProgressItem | null>(null)
+  const [tab, setTab] = useState<TabKey>('modules')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -291,9 +294,19 @@ export default function ClassDetailPage() {
     }
   }
 
+  const tabs: { key: TabKey; label: string }[] = [
+    { key: 'modules', label: 'Modul' },
+    { key: 'assignments', label: 'Tugas' },
+    { key: 'quizzes', label: 'Kuis' },
+    { key: 'attendance', label: 'Absensi' },
+    ...(canManage ? [{ key: 'members' as TabKey, label: `Anggota (${members.length})` }] : []),
+    ...(isAdmin ? [{ key: 'settings' as TabKey, label: 'Pengaturan' }] : []),
+  ]
+  const activeTab = tabs.some((item) => item.key === tab) ? tab : 'modules'
+
   return (
     <Shell>
-      <Link to="/" className="mb-4 inline-block text-sm font-medium text-primary">
+      <Link to="/" className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-primary">
         ← Kembali ke daftar kelas
       </Link>
 
@@ -331,7 +344,7 @@ export default function ClassDetailPage() {
             {canManage && (
               <Link
                 to={`/classes/${cls.id}/grades`}
-                className="btn-secondary mt-4 !min-h-9 !px-3 text-sm"
+                className="btn-secondary mt-4"
               >
                 📊 Rekap nilai
               </Link>
@@ -342,7 +355,7 @@ export default function ClassDetailPage() {
             <section className="card">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="section-title">Progres belajarmu</h2>
-                <span className="font-heading text-xl font-extrabold text-primary">
+                <span className="font-heading text-2xl font-extrabold text-primary">
                   {myProgress.percent}%
                 </span>
               </div>
@@ -352,7 +365,14 @@ export default function ClassDetailPage() {
                   style={{ width: `${myProgress.percent}%` }}
                 />
               </div>
-              <ul className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+              <p className="mt-2 text-sm font-medium">
+                {myProgress.percent >= 80
+                  ? '🌟 Hebat, hampir selesai!'
+                  : myProgress.percent >= 40
+                    ? '💪 Semangat, terus lanjutkan!'
+                    : '🚀 Ayo mulai belajar!'}
+              </p>
+              <ul className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
                 <li className="rounded-md bg-slate-50 p-2">
                   <p className="font-semibold">
                     {myProgress.materials_done}/{myProgress.materials_total}
@@ -375,304 +395,366 @@ export default function ClassDetailPage() {
             </section>
           )}
 
-          <section className="card">
-            <h2 className="section-title">Modul pembelajaran</h2>
-
-            {canManage && (
-              <form onSubmit={createModule} className="mt-3 space-y-2">
-                <input
-                  className={inputClass}
-                  placeholder="Judul modul (mis. Bab 1: Pecahan)"
-                  required
-                  value={modTitle}
-                  onChange={(e) => setModTitle(e.target.value)}
-                />
-                <textarea
-                  className={inputClass}
-                  rows={2}
-                  placeholder="Deskripsi singkat (opsional)"
-                  value={modDesc}
-                  onChange={(e) => setModDesc(e.target.value)}
-                />
-                <button type="submit" disabled={busy} className={secondaryBtn}>
-                  {busy ? 'Menyimpan…' : '+ Tambah modul'}
+          <nav aria-label="Bagian kelas" className="overflow-x-auto">
+            <div className="flex w-max min-w-full gap-1 rounded-lg bg-surface p-1 shadow-soft">
+              {tabs.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setTab(item.key)}
+                  aria-current={activeTab === item.key ? 'page' : undefined}
+                  className={`min-h-11 whitespace-nowrap rounded-md px-3 text-sm font-semibold transition-colors ${
+                    activeTab === item.key
+                      ? 'bg-primary text-white'
+                      : 'text-muted hover:bg-slate-50 hover:text-primary'
+                  }`}
+                >
+                  {item.label}
                 </button>
-              </form>
-            )}
+              ))}
+            </div>
+          </nav>
 
-            {modules.length === 0 ? (
-              <p className="empty-state mt-4">📘 Belum ada modul. Tambahkan modul pertama untuk mulai mengajar.</p>
-            ) : (
-              <ol className="mt-4 space-y-2">
-                {modules.map((mod, index) => (
-                  <li key={mod.id} className="rounded-md border border-slate-200 p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <Link to={`/modules/${mod.id}`} className="flex-1">
-                        <p className="font-medium">
-                          {index + 1}. {mod.title}
-                        </p>
-                        <p className="text-xs text-muted">
-                          {mod.materials.length} materi
-                          {profile?.role === 'STUDENT' &&
-                            mod.materials.length > 0 &&
-                            ` · ${mod.materials.filter((m) => m.completed).length} selesai`}
-                        </p>
-                      </Link>
-                      {canManage && (
-                        <div className="flex gap-1">
-                          <button
-                            type="button"
-                            disabled={busy || index === 0}
-                            onClick={() => void moveModule(index, -1)}
-                            className="btn-ghost"
-                            aria-label="Naikkan modul"
-                          >
-                            ↑
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busy || index === modules.length - 1}
-                            onClick={() => void moveModule(index, 1)}
-                            className="btn-ghost"
-                            aria-label="Turunkan modul"
-                          >
-                            ↓
-                          </button>
+          {activeTab === 'modules' && (
+            <section className="card">
+              <h2 className="section-title">Modul pembelajaran</h2>
+              <p className="mt-1 text-sm text-muted">
+                Pelajari materi sesuai urutan, lalu tandai selesai.
+              </p>
+
+              {canManage && (
+                <details className="disclosure mt-4">
+                  <summary>+ Tambah modul</summary>
+                  <div>
+                    <form onSubmit={createModule} className="space-y-2">
+                      <input
+                        className={inputClass}
+                        placeholder="Judul modul (mis. Bab 1: Pecahan)"
+                        required
+                        value={modTitle}
+                        onChange={(e) => setModTitle(e.target.value)}
+                      />
+                      <textarea
+                        className={inputClass}
+                        rows={2}
+                        placeholder="Deskripsi singkat (opsional)"
+                        value={modDesc}
+                        onChange={(e) => setModDesc(e.target.value)}
+                      />
+                      <button type="submit" disabled={busy} className={secondaryBtn}>
+                        {busy ? 'Menyimpan…' : 'Simpan modul'}
+                      </button>
+                    </form>
+                  </div>
+                </details>
+              )}
+
+              {modules.length === 0 ? (
+                <p className="empty-state mt-4">
+                  {canManage
+                    ? '📘 Belum ada modul. Tambahkan modul pertama untuk mulai mengajar.'
+                    : '📘 Belum ada modul. Nanti materi akan muncul di sini.'}
+                </p>
+              ) : (
+                <ol className="mt-4 space-y-2">
+                  {modules.map((mod, index) => (
+                    <li key={mod.id} className="rounded-md border border-slate-200 p-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <Link to={`/modules/${mod.id}`} className="flex-1">
+                          <p className="font-medium">
+                            {index + 1}. {mod.title}
+                          </p>
+                          <p className="text-sm text-muted">
+                            {mod.materials.length} materi
+                            {profile?.role === 'STUDENT' &&
+                              mod.materials.length > 0 &&
+                              ` · ${mod.materials.filter((m) => m.completed).length} selesai`}
+                          </p>
+                        </Link>
+                        {canManage && (
+                          <div className="flex gap-1">
+                            <button
+                              type="button"
+                              disabled={busy || index === 0}
+                              onClick={() => void moveModule(index, -1)}
+                              className="btn-ghost"
+                              aria-label="Naikkan modul"
+                            >
+                              ↑
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy || index === modules.length - 1}
+                              onClick={() => void moveModule(index, 1)}
+                              className="btn-ghost"
+                              aria-label="Turunkan modul"
+                            >
+                              ↓
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void deleteModule(mod.id, mod.title)}
+                              className="btn-ghost-danger"
+                              aria-label="Hapus modul"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </section>
+          )}
+
+          {activeTab === 'assignments' && (
+            <section className="card">
+              <h2 className="section-title">Tugas</h2>
+              <p className="mt-1 text-sm text-muted">
+                Kumpulkan tugas sebelum tenggat. Kirim ulang masih bisa sebelum dinilai.
+              </p>
+
+              {canManage && (
+                <details className="disclosure mt-4">
+                  <summary>+ Tambah tugas</summary>
+                  <div>
+                    <form onSubmit={createAssignment} className="space-y-2">
+                      <input
+                        className={inputClass}
+                        required
+                        placeholder="Judul tugas"
+                        value={asgTitle}
+                        onChange={(e) => setAsgTitle(e.target.value)}
+                      />
+                      <textarea
+                        className={inputClass}
+                        rows={2}
+                        placeholder="Instruksi (opsional)"
+                        value={asgInstructions}
+                        onChange={(e) => setAsgInstructions(e.target.value)}
+                      />
+                      <label className="block text-sm font-medium">
+                        Tenggat (opsional)
+                        <input
+                          className={inputClass}
+                          type="datetime-local"
+                          value={asgDue}
+                          onChange={(e) => setAsgDue(e.target.value)}
+                        />
+                      </label>
+                      <button type="submit" disabled={busy} className={secondaryBtn}>
+                        {busy ? 'Menyimpan…' : 'Simpan tugas'}
+                      </button>
+                    </form>
+                  </div>
+                </details>
+              )}
+
+              {assignments.length === 0 ? (
+                <p className="empty-state mt-4">📝 Belum ada tugas.</p>
+              ) : (
+                <ul className="mt-4 space-y-2">
+                  {assignments.map((assignment) => (
+                    <li key={assignment.id} className="rounded-md border border-slate-200 p-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <Link to={`/assignments/${assignment.id}`} className="flex-1">
+                          <p className="font-medium">{assignment.title}</p>
+                          <p className="text-sm text-muted">
+                            {assignment.due_at
+                              ? `Tenggat ${new Date(assignment.due_at).toLocaleString('id-ID')}`
+                              : 'Tanpa tenggat'}
+                            {profile?.role === 'STUDENT'
+                              ? assignment.submission
+                                ? ` · ${submissionStatusLabel(assignment.submission.status)}`
+                                : ' · Belum dikumpulkan'
+                              : ` · ${assignment.submissionCount} kiriman`}
+                          </p>
+                        </Link>
+                        {canManage && (
                           <button
                             type="button"
                             disabled={busy}
-                            onClick={() => void deleteModule(mod.id, mod.title)}
+                            onClick={() => void deleteAssignment(assignment.id, assignment.title)}
                             className="btn-ghost-danger"
-                            aria-label="Hapus modul"
                           >
                             Hapus
                           </button>
-                        </div>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
 
-          <section className="card">
-            <h2 className="section-title">Tugas</h2>
-
-            {canManage && (
-              <form onSubmit={createAssignment} className="mt-3 space-y-2">
-                <input
-                  className={inputClass}
-                  required
-                  placeholder="Judul tugas"
-                  value={asgTitle}
-                  onChange={(e) => setAsgTitle(e.target.value)}
-                />
-                <textarea
-                  className={inputClass}
-                  rows={2}
-                  placeholder="Instruksi (opsional)"
-                  value={asgInstructions}
-                  onChange={(e) => setAsgInstructions(e.target.value)}
-                />
-                <label className="block text-sm font-medium">
-                  Tenggat (opsional)
-                  <input
-                    className={inputClass}
-                    type="datetime-local"
-                    value={asgDue}
-                    onChange={(e) => setAsgDue(e.target.value)}
-                  />
-                </label>
-                <button type="submit" disabled={busy} className={secondaryBtn}>
-                  {busy ? 'Menyimpan…' : '+ Tambah tugas'}
-                </button>
-              </form>
-            )}
-
-            {assignments.length === 0 ? (
-              <p className="empty-state mt-4">📝 Belum ada tugas.</p>
-            ) : (
-              <ul className="mt-4 space-y-2">
-                {assignments.map((assignment) => (
-                  <li key={assignment.id} className="rounded-md border border-slate-200 p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <Link to={`/assignments/${assignment.id}`} className="flex-1">
-                        <p className="font-medium">{assignment.title}</p>
-                        <p className="text-xs text-muted">
-                          {assignment.due_at
-                            ? `Tenggat ${new Date(assignment.due_at).toLocaleString('id-ID')}`
-                            : 'Tanpa tenggat'}
-                          {profile?.role === 'STUDENT'
-                            ? assignment.submission
-                              ? ` · ${submissionStatusLabel(assignment.submission.status)}`
-                              : ' · Belum dikumpulkan'
-                            : ` · ${assignment.submissionCount} kiriman`}
-                        </p>
-                      </Link>
-                      {canManage && (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => void deleteAssignment(assignment.id, assignment.title)}
-                          className="btn-ghost-danger"
-                        >
-                          Hapus
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="card">
-            <h2 className="section-title">Kuis</h2>
-
-            {canManage && (
-              <form onSubmit={createQuiz} className="mt-3 space-y-2">
-                <input
-                  className={inputClass}
-                  required
-                  placeholder="Judul kuis"
-                  value={quizTitle}
-                  onChange={(e) => setQuizTitle(e.target.value)}
-                />
-                <button type="submit" disabled={busy} className={secondaryBtn}>
-                  {busy ? 'Menyimpan…' : '+ Tambah kuis'}
-                </button>
-              </form>
-            )}
-
-            {quizzes.length === 0 ? (
-              <p className="empty-state mt-4">🎯 Belum ada kuis.</p>
-            ) : (
-              <ul className="mt-4 space-y-2">
-                {quizzes.map((quiz) => (
-                  <li key={quiz.id} className="rounded-md border border-slate-200 p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <Link to={`/quizzes/${quiz.id}`} className="flex-1">
-                        <p className="font-medium">
-                          {quiz.title}
-                          {!quiz.is_published && (
-                            <span className="badge ml-2 bg-slate-100 text-muted">Draf</span>
-                          )}
-                        </p>
-                        <p className="text-xs text-muted">
-                          {quiz.questionCount} soal
-                          {profile?.role === 'STUDENT'
-                            ? quiz.attempt
-                              ? ` · Nilai ${quiz.attempt.score ?? 0}/${quiz.attempt.max_score ?? 0}`
-                              : ' · Belum dikerjakan'
-                            : quiz.is_published
-                              ? ' · Dibuka'
-                              : ' · Belum dibuka'}
-                        </p>
-                      </Link>
-                      {canManage && (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => void deleteQuiz(quiz.id, quiz.title)}
-                          className="btn-ghost-danger"
-                        >
-                          Hapus
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="card">
-            <h2 className="section-title">Absensi</h2>
-
-            {canManage && (
-              <form onSubmit={createAttendance} className="mt-3 space-y-2">
-                <input
-                  className={inputClass}
-                  required
-                  placeholder="Judul sesi (mis. Absensi Senin)"
-                  value={attTitle}
-                  onChange={(e) => setAttTitle(e.target.value)}
-                />
-                <label className="block text-sm font-medium">
-                  Mulai
-                  <input
-                    className={inputClass}
-                    type="datetime-local"
-                    required
-                    value={attStart}
-                    onChange={(e) => setAttStart(e.target.value)}
-                  />
-                </label>
-                <label className="block text-sm font-medium">
-                  Selesai
-                  <input
-                    className={inputClass}
-                    type="datetime-local"
-                    required
-                    value={attEnd}
-                    onChange={(e) => setAttEnd(e.target.value)}
-                  />
-                </label>
-                <button type="submit" disabled={busy} className={secondaryBtn}>
-                  {busy ? 'Menyimpan…' : '+ Buka sesi absensi'}
-                </button>
-              </form>
-            )}
-
-            {sessions.length === 0 ? (
-              <p className="empty-state mt-4">🗓️ Belum ada sesi absensi.</p>
-            ) : (
-              <ul className="mt-4 space-y-2">
-                {sessions.map((item) => (
-                  <li key={item.id} className="rounded-md border border-slate-200 p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <Link to={`/attendance/${item.id}`} className="flex-1">
-                        <p className="font-medium">
-                          {item.title}
-                          <span
-                            className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${
-                              item.is_open ? 'bg-success/10 text-success' : 'bg-slate-100 text-muted'
-                            }`}
-                          >
-                            {item.is_open ? 'Dibuka' : 'Ditutup'}
-                          </span>
-                        </p>
-                        <p className="text-xs text-muted">
-                          {new Date(item.start_at).toLocaleString('id-ID')} s/d{' '}
-                          {new Date(item.end_at).toLocaleString('id-ID')}
-                          {profile?.role === 'STUDENT'
-                            ? ` · ${attendanceStatusLabel(item.record?.status)}`
-                            : ` · ${item.hadirCount} hadir`}
-                        </p>
-                      </Link>
-                      {canManage && (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => void deleteSession(item.id, item.title)}
-                          className="btn-ghost-danger"
-                        >
-                          Hapus
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          {canManage && (
+          {activeTab === 'quizzes' && (
             <section className="card">
-              <h2 className="section-title">
-                Anggota otomatis ({members.length})
-              </h2>
+              <h2 className="section-title">Kuis</h2>
+              <p className="mt-1 text-sm text-muted">
+                Kuis hanya bisa dikerjakan sekali setelah dibuka.
+              </p>
+
+              {canManage && (
+                <details className="disclosure mt-4">
+                  <summary>+ Tambah kuis</summary>
+                  <div>
+                    <form onSubmit={createQuiz} className="space-y-2">
+                      <input
+                        className={inputClass}
+                        required
+                        placeholder="Judul kuis"
+                        value={quizTitle}
+                        onChange={(e) => setQuizTitle(e.target.value)}
+                      />
+                      <button type="submit" disabled={busy} className={secondaryBtn}>
+                        {busy ? 'Menyimpan…' : 'Simpan kuis'}
+                      </button>
+                    </form>
+                  </div>
+                </details>
+              )}
+
+              {quizzes.length === 0 ? (
+                <p className="empty-state mt-4">🎯 Belum ada kuis.</p>
+              ) : (
+                <ul className="mt-4 space-y-2">
+                  {quizzes.map((quiz) => (
+                    <li key={quiz.id} className="rounded-md border border-slate-200 p-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <Link to={`/quizzes/${quiz.id}`} className="flex-1">
+                          <p className="font-medium">
+                            {quiz.title}
+                            {!quiz.is_published && (
+                              <span className="badge ml-2 bg-slate-100 text-muted">Draf</span>
+                            )}
+                          </p>
+                          <p className="text-sm text-muted">
+                            {quiz.questionCount} soal
+                            {profile?.role === 'STUDENT'
+                              ? quiz.attempt
+                                ? ` · Nilai ${quiz.attempt.score ?? 0}/${quiz.attempt.max_score ?? 0}`
+                                : ' · Belum dikerjakan'
+                              : quiz.is_published
+                                ? ' · Dibuka'
+                                : ' · Belum dibuka'}
+                          </p>
+                        </Link>
+                        {canManage && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void deleteQuiz(quiz.id, quiz.title)}
+                            className="btn-ghost-danger"
+                          >
+                            Hapus
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {activeTab === 'attendance' && (
+            <section className="card">
+              <h2 className="section-title">Absensi</h2>
+              <p className="mt-1 text-sm text-muted">
+                Check-in saat sesi dibuka. Guru bisa mengoreksi status peserta.
+              </p>
+
+              {canManage && (
+                <details className="disclosure mt-4">
+                  <summary>+ Buka sesi absensi</summary>
+                  <div>
+                    <form onSubmit={createAttendance} className="space-y-2">
+                      <input
+                        className={inputClass}
+                        required
+                        placeholder="Judul sesi (mis. Absensi Senin)"
+                        value={attTitle}
+                        onChange={(e) => setAttTitle(e.target.value)}
+                      />
+                      <label className="block text-sm font-medium">
+                        Mulai
+                        <input
+                          className={inputClass}
+                          type="datetime-local"
+                          required
+                          value={attStart}
+                          onChange={(e) => setAttStart(e.target.value)}
+                        />
+                      </label>
+                      <label className="block text-sm font-medium">
+                        Selesai
+                        <input
+                          className={inputClass}
+                          type="datetime-local"
+                          required
+                          value={attEnd}
+                          onChange={(e) => setAttEnd(e.target.value)}
+                        />
+                      </label>
+                      <button type="submit" disabled={busy} className={secondaryBtn}>
+                        {busy ? 'Menyimpan…' : 'Buka sesi'}
+                      </button>
+                    </form>
+                  </div>
+                </details>
+              )}
+
+              {sessions.length === 0 ? (
+                <p className="empty-state mt-4">🗓️ Belum ada sesi absensi.</p>
+              ) : (
+                <ul className="mt-4 space-y-2">
+                  {sessions.map((item) => (
+                    <li key={item.id} className="rounded-md border border-slate-200 p-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <Link to={`/attendance/${item.id}`} className="flex-1">
+                          <p className="font-medium">
+                            {item.title}
+                            <span
+                              className={`ml-2 rounded-full px-2 py-0.5 text-sm font-medium ${
+                                item.is_open ? 'bg-success/10 text-success' : 'bg-slate-100 text-muted'
+                              }`}
+                            >
+                              {item.is_open ? 'Dibuka' : 'Ditutup'}
+                            </span>
+                          </p>
+                          <p className="text-sm text-muted">
+                            {new Date(item.start_at).toLocaleString('id-ID')} s/d{' '}
+                            {new Date(item.end_at).toLocaleString('id-ID')}
+                            {profile?.role === 'STUDENT'
+                              ? ` · ${attendanceStatusLabel(item.record?.status)}`
+                              : ` · ${item.hadirCount} hadir`}
+                          </p>
+                        </Link>
+                        {canManage && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void deleteSession(item.id, item.title)}
+                            className="btn-ghost-danger"
+                          >
+                            Hapus
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {activeTab === 'members' && canManage && (
+            <section className="card">
+              <h2 className="section-title">Anggota otomatis ({members.length})</h2>
               <p className="mt-1 text-sm text-muted">
                 Daftar siswa mengikuti rombel {classGroupLabel(cls.target_class_group)}.
                 Ubah rombel siswa lewat menu Kelola Akun.
@@ -697,44 +779,39 @@ export default function ClassDetailPage() {
             </section>
           )}
 
-          {!canManage && (
-            <p className="rounded-lg bg-surface p-4 text-sm text-muted shadow-soft">
-              Kamu terdaftar di kelas ini.
-            </p>
+          {activeTab === 'settings' && isAdmin && (
+            <>
+              <section className="card">
+                <h2 className="section-title">Pengaturan kelas</h2>
+                <p className="mt-1 text-sm text-muted">
+                  Kelas yang diarsipkan disembunyikan dari siswa dan menjadi hanya-baca.
+                </p>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void toggleArchive()}
+                  className={`${secondaryBtn} mt-3`}
+                >
+                  {cls.is_archived ? 'Aktifkan kembali kelas' : 'Arsipkan kelas'}
+                </button>
+              </section>
+
+              <section className="rounded-lg border border-danger/30 bg-danger/5 p-5">
+                <h2 className="section-title text-danger">Hapus kelas</h2>
+                <p className="mt-1 text-sm text-muted">
+                  Tindakan ini permanen dan memerlukan konfirmasi. Pertimbangkan arsip.
+                </p>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void deleteClass()}
+                  className="btn-danger mt-3"
+                >
+                  Hapus kelas
+                </button>
+              </section>
+            </>
           )}
-
-          {isAdmin && (
-            <section className="card">
-              <h2 className="section-title">Pengaturan kelas</h2>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void toggleArchive()}
-                className={`${secondaryBtn} mt-3`}
-              >
-                {cls.is_archived ? 'Aktifkan kembali kelas' : 'Arsipkan kelas'}
-              </button>
-            </section>
-          )}
-
-          {isAdmin && (
-            <section className="rounded-lg border border-danger/30 bg-danger/5 p-5">
-              <h2 className="section-title text-danger">Hapus kelas</h2>
-              <p className="mt-1 text-sm text-muted">
-                Tindakan ini permanen dan memerlukan konfirmasi. Pertimbangkan arsip.
-              </p>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void deleteClass()}
-                className="mt-3 min-h-11 rounded-md bg-danger px-4 py-2 font-semibold text-white disabled:opacity-60"
-              >
-                Hapus kelas
-              </button>
-            </section>
-          )}
-
-
         </div>
       )}
     </Shell>

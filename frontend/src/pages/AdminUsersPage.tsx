@@ -8,8 +8,7 @@ import { isDev, normalizeEmail } from '../lib/devEmail'
 
 const inputClass = 'input'
 const primaryBtn = 'btn-primary'
-const secondaryBtn =
-  'min-h-11 rounded-md border border-slate-300 bg-surface px-3 py-2 text-sm font-medium disabled:opacity-60'
+const secondaryBtn = 'btn-secondary'
 
 function UserRow({
   user,
@@ -69,7 +68,7 @@ function UserRow({
   const dirty = roleChanged || (role === 'STUDENT' && groupChanged)
 
   return (
-    <li className="rounded-lg bg-surface p-4 shadow-soft">
+    <li className="card !p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-heading font-bold">
@@ -127,7 +126,7 @@ function UserRow({
           </button>
         </div>
       </div>
-      <p className="mt-1 text-xs text-muted">
+      <p className="mt-1 text-sm text-muted">
         Role saat ini: {roleLabel(user.role)}
         {user.role === 'STUDENT' && ` · ${classGroupLabel(user.class_group)}`}
       </p>
@@ -208,7 +207,7 @@ export default function AdminUsersPage() {
 
       {error && <p className="mb-4 text-sm font-medium text-danger">{error}</p>}
 
-      <form onSubmit={createUser} className="mb-6 space-y-3 rounded-lg bg-surface p-4 shadow-soft">
+      <form onSubmit={createUser} className="card mb-6 space-y-3">
         <h2 className="section-title">Buat akun baru</h2>
         <p className="text-sm text-muted">
           Akun dibuat langsung oleh admin. Tidak ada pendaftaran bebas.

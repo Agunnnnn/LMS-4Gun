@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import ThemeToggle from '../components/ThemeToggle'
 import { supabase } from '../lib/supabase'
 import { isDev, normalizeEmail } from '../lib/devEmail'
 import { CLASS_GROUPS, classGroupLabel, type ClassGroup, type Role } from '../lib/types'
@@ -38,10 +39,26 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!isDev) return
-    fetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:3000'}/dev/accounts`)
-      .then((res) => (res.ok ? res.json() : { accounts: [] }))
-      .then((body: { accounts?: DevAccount[] }) => setQuickAccounts(body.accounts ?? []))
-      .catch(() => setQuickAccounts([]))
+    let active = true
+
+    // Retry singkat: kalau backend sedang restart, daftar tetap muncul tanpa reload.
+    async function load(attempt = 0) {
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/dev/accounts`)
+        if (!res.ok) throw new Error('gagal')
+        const body = (await res.json()) as { accounts?: DevAccount[] }
+        if (active) setQuickAccounts(body.accounts ?? [])
+      } catch {
+        if (active && attempt < 2) {
+          setTimeout(() => void load(attempt + 1), 1000)
+        }
+      }
+    }
+
+    void load()
+    return () => {
+      active = false
+    }
   }, [])
 
   async function onQuickLogin(account: DevAccount) {
@@ -91,8 +108,35 @@ export default function LoginPage() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-bg p-6">
-      <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-primary/10" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-accent/20" />
+      <div className="absolute right-4 top-4 z-10">
+        <ThemeToggle />
+      </div>
+
+      <div className="login-scene" aria-hidden>
+        <div className="login-blob login-blob--blue" />
+        <div className="login-blob login-blob--yellow" />
+        <div className="login-blob login-blob--coral" />
+        <div className="login-sun" />
+        <span className="login-flyer login-flyer--plane">✈️</span>
+        <span className="login-flyer login-flyer--rocket">🚀</span>
+
+        <div className="login-cloud login-cloud--one" />
+        <div className="login-cloud login-cloud--two" />
+        <div className="login-cloud login-cloud--three" />
+
+        <div className="login-stars">
+          <span>✦</span>
+          <span>✧</span>
+          <span>✦</span>
+          <span>✧</span>
+          <span>✦</span>
+        </div>
+
+        <span className="login-float login-float--1">📚</span>
+        <span className="login-float login-float--2">✏️</span>
+        <span className="login-float login-float--3">🎒</span>
+        <span className="login-float login-float--4">⭐</span>
+      </div>
 
       <div className="relative w-full max-w-md space-y-6">
         <div className="text-center">
@@ -101,6 +145,11 @@ export default function LoginPage() {
           </span>
           <h1 className="mt-2 text-3xl font-extrabold text-primary">NextLearn</h1>
           <p className="mt-1 text-muted">Masuk untuk melihat kelasmu.</p>
+          <ul className="mt-3 flex flex-wrap justify-center gap-2 text-sm text-muted">
+            <li className="badge bg-surface/80 shadow-soft">📚 Materi</li>
+            <li className="badge bg-surface/80 shadow-soft">📝 Tugas</li>
+            <li className="badge bg-surface/80 shadow-soft">🎯 Kuis</li>
+          </ul>
         </div>
 
         <form onSubmit={onSubmit} className="card space-y-4">
@@ -118,8 +167,8 @@ export default function LoginPage() {
               className={inputClass}
             />
             {isDev && (
-              <p className="mt-1 text-xs text-muted">
-                Mode dev: cukup ketik nama (mis. <code>admin</code>) → otomatis @dev.io
+              <p className="mt-1 text-sm text-muted">
+                Mode dev: cukup ketik nama akun (mis. <code>raisa</code>) → otomatis @dev.io. Atau pilih akun demo di bawah.
               </p>
             )}
           </div>
@@ -162,7 +211,7 @@ export default function LoginPage() {
         {isDev && quickAccounts.length > 0 && (
           <section className="card space-y-2">
             <h2 className="font-heading text-sm font-bold">Pilih Cepat Akun Demo</h2>
-            <p className="text-xs text-muted">Simulasi pengujian — pilih akun untuk langsung masuk.</p>
+            <p className="text-sm text-muted">Simulasi pengujian — pilih akun untuk langsung masuk.</p>
             <label htmlFor="quick-account" className="sr-only">
               Akun demo
             </label>
@@ -199,6 +248,8 @@ export default function LoginPage() {
           Akun dibuat oleh admin atau pengajar. Tidak ada pendaftaran bebas.
         </p>
       </div>
+
+      <div className="login-glow-pass" aria-hidden />
     </main>
   )
 }

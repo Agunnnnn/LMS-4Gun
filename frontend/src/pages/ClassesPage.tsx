@@ -98,18 +98,28 @@ export default function ClassesPage() {
 
   return (
     <Shell>
-      <div className="mb-4">
-        <h1 className="page-title">
-          {profile?.role === 'STUDENT' && profile.full_name
-            ? `Halo, ${profile.full_name.split(' ')[0]} 👋`
-            : 'Kelas'}
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          {profile?.role === 'STUDENT'
-            ? 'Ini kelas yang bisa kamu pelajari.'
-            : 'Ringkasan dan daftar kelas.'}
-        </p>
-      </div>
+      {profile?.role === 'STUDENT' ? (
+        <section className="mb-6 flex items-center gap-4 rounded-lg bg-primary/5 p-5">
+          <span aria-hidden className="text-4xl">
+            🎒
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-extrabold">
+              Halo, {profile.full_name?.split(' ')[0] ?? 'teman'} 👋
+            </h1>
+            <p className="mt-1 text-sm text-muted">
+              {profile.class_group
+                ? `Kamu di ${classGroupLabel(profile.class_group)}. Ini kelas yang bisa kamu pelajari.`
+                : 'Hubungi admin sekolah untuk mengatur rombel akunmu.'}
+            </p>
+          </div>
+        </section>
+      ) : (
+        <div className="mb-4">
+          <h1 className="page-title">Kelas</h1>
+          <p className="mt-1 text-sm text-muted">Ringkasan dan daftar kelas.</p>
+        </div>
+      )}
 
       {error && <p className="mb-4 text-sm font-medium text-danger">{error}</p>}
 
@@ -131,14 +141,6 @@ export default function ClassesPage() {
             </>
           )}
         </section>
-      )}
-
-      {profile?.role === 'STUDENT' && (
-        <p className="mb-4 rounded-lg bg-primary/5 p-4 text-sm text-muted shadow-soft">
-          Kelas muncul otomatis sesuai rombelmu
-          {profile.class_group ? ` (${classGroupLabel(profile.class_group)})` : ''}.
-          {!profile.class_group && ' Hubungi admin sekolah untuk mengatur rombel akunmu.'}
-        </p>
       )}
 
       {isAdmin && (
@@ -214,7 +216,9 @@ export default function ClassesPage() {
           </p>
           <p className="mt-2 font-medium text-ink">Belum ada kelas</p>
           <p className="mt-1">
-            {isAdmin ? 'Buat kelas pertamamu lewat formulir di atas.' : 'Nanti kelas akan muncul di sini.'}
+            {isAdmin
+              ? 'Buat kelas pertamamu lewat formulir di atas.'
+              : 'Belum ada kelas untuk rombelmu. Cek lagi nanti ya.'}
           </p>
         </div>
       ) : (
