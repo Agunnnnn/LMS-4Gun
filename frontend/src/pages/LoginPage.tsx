@@ -249,7 +249,9 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <div className="login-glow-pass" aria-hidden />
+      <div className="login-beam" aria-hidden>
+        <div className="login-glow-pass" />
+      </div>
     </main>
   )
 }

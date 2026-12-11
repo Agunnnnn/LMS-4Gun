@@ -306,6 +306,7 @@
 
 .login-sun {
   position: absolute;
+  z-index: 1;
   top: 6%;
   right: 12%;
   width: 120px;
@@ -348,11 +349,19 @@
     0 0 64px 26px rgb(148 163 184 / 0.18);
 }
 
-/* Jalan cahaya tetap dari matahari/bulan, jatuh menimpa kartu login. */
+/* Jalan cahaya tetap di matahari/bulan; kilau bergerak di sepanjang jalurnya. */
+/* Jalan cahaya dari matahari/bulan, di belakang kartu login. */
+.login-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  filter: blur(26px);
+}
+
 .login-glow-pass {
   position: absolute;
-  z-index: 0;
-  top: calc(6% + 60px);
+  top: calc(6% + 28px);
   right: calc(12% - 45px);
   width: 210px;
   height: 660px;
@@ -362,9 +371,9 @@
   background: linear-gradient(
     to bottom,
     rgb(var(--c-accent) / 0.5) 0%,
-    rgb(var(--c-accent) / 0.26) 42%,
-    rgb(var(--c-accent) / 0.08) 78%,
-    rgb(var(--c-accent) / 0) 100%
+    rgb(var(--c-accent) / 0.24) 28%,
+    rgb(var(--c-accent) / 0.06) 40%,
+    rgb(var(--c-accent) / 0) 46%
   );
   -webkit-mask-image: linear-gradient(
     to right,
@@ -386,8 +395,51 @@
   );
   /* Bentuk kerucut: menyempit di bulan, melebar ke bawah seperti sinar. */
   clip-path: polygon(38% 0, 62% 0, 74% 32%, 100% 100%, 0 100%, 26% 32%);
-  filter: blur(18px);
   animation: ray-breathe 7s ease-in-out infinite;
+}
+
+/* Kilau yang merambat dari matahari/bulan menuju form. */
+.login-glow-pass::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -18%;
+  height: 18%;
+  background: linear-gradient(
+    to bottom,
+    rgb(255 251 219 / 0) 0%,
+    rgb(255 251 219 / 0.95) 50%,
+    rgb(255 251 219 / 0) 100%
+  );
+  animation: ray-flow 6s ease-in-out infinite;
+  animation-delay: -1s;
+}
+
+.dark .login-glow-pass::after {
+  background: linear-gradient(
+    to bottom,
+    rgb(226 232 240 / 0) 0%,
+    rgb(226 232 240 / 0.75) 50%,
+    rgb(226 232 240 / 0) 100%
+  );
+}
+
+@keyframes ray-flow {
+  0% {
+    top: -18%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    top: 46%;
+    opacity: 0;
+  }
 }
 
 /* Layar lebar: sudut lebih tajam agar jalan sinar tetap jatuh ke form, bukan ke tepi. */
@@ -408,9 +460,9 @@
   background: linear-gradient(
     to bottom,
     rgb(203 213 225 / 0.3) 0%,
-    rgb(203 213 225 / 0.15) 45%,
-    rgb(203 213 225 / 0.04) 80%,
-    rgb(203 213 225 / 0) 100%
+    rgb(203 213 225 / 0.14) 30%,
+    rgb(203 213 225 / 0.04) 42%,
+    rgb(203 213 225 / 0) 48%
   );
 }
 
