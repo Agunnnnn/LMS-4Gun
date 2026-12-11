@@ -138,7 +138,7 @@ export default function LoginPage() {
         <span className="login-float login-float--4">⭐</span>
       </div>
 
-      <div className="relative w-full max-w-md space-y-6">
+      <div className="relative z-10 w-full max-w-md space-y-6">
         <div className="text-center">
           <span aria-hidden className="text-4xl">
             🎒
