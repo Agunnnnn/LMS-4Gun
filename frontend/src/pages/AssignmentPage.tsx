@@ -320,7 +320,7 @@ function GradeForm({
       <button
         type="submit"
         disabled={busy}
-        className="rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60"
+        className="rounded-md bg-primary-fill px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60"
       >
         {busy ? 'Menyimpan…' : submission.status === 'GRADED' ? 'Ubah nilai' : 'Beri nilai'}
       </button>

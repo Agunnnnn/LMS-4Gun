@@ -20,7 +20,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             <span aria-hidden className="text-xl">
               🎒
             </span>
-            NextLearn
+            4Gun NextLearn
           </Link>
 
           <nav className="order-3 flex w-full items-center gap-1 sm:order-none sm:w-auto">

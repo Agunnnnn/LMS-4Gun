@@ -7,13 +7,16 @@
   --c-bg: 214 222 233;
   --c-surface: 248 250 252;
   --c-ink: 31 41 55;
-  --c-muted: 107 114 128;
-  --c-primary: 77 150 255;
+  --c-muted: 71 85 105;
+  --c-primary: 29 78 216;
   --c-accent: 255 217 61;
   --c-coral: 255 107 107;
-  --c-success: 34 197 94;
-  --c-warning: 245 158 11;
-  --c-danger: 239 68 68;
+  --c-success: 22 101 52;
+  --c-warning: 180 83 9;
+  --c-danger: 185 28 28;
+  /* Warna isian solid: tetap gelap di kedua tema agar teks putih lolos kontras. */
+  --c-primary-fill: 29 78 216;
+  --c-danger-fill: 185 28 28;
 }
 
 .dark {
@@ -95,7 +98,7 @@
   }
 
   .btn-primary {
-    @apply btn bg-primary text-white shadow-soft hover:brightness-95;
+    @apply btn bg-primary-fill text-white shadow-soft hover:brightness-95;
   }
 
   .btn-secondary {
@@ -103,7 +106,7 @@
   }
 
   .btn-danger {
-    @apply btn bg-danger text-white shadow-soft hover:brightness-95;
+    @apply btn bg-danger-fill text-white shadow-soft hover:brightness-95;
   }
 
   .btn-ghost {

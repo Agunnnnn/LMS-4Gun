@@ -405,7 +405,7 @@ export default function ClassDetailPage() {
                   aria-current={activeTab === item.key ? 'page' : undefined}
                   className={`min-h-11 whitespace-nowrap rounded-md px-3 text-sm font-semibold transition-colors ${
                     activeTab === item.key
-                      ? 'bg-primary text-white'
+                      ? 'bg-primary-fill text-white'
                       : 'text-muted hover:bg-slate-50 hover:text-primary'
                   }`}
                 >
