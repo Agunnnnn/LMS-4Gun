@@ -18,6 +18,12 @@
       }
     },
     {
+      "source": "/dev/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
       "source": "/health",
       "destination": {
         "service": "backend"

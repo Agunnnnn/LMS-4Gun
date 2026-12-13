@@ -2,8 +2,9 @@ import { Router } from 'express'
 import { supabaseAdmin } from '../lib/supabase.js'
 import { asyncHandler } from '../utils/http.js'
 
-// shortcut: helper login cepat khusus dev, mati otomatis saat NODE_ENV=production
-const enabled = process.env.NODE_ENV !== 'production'
+// shortcut: helper login cepat khusus dev atau saat ENABLE_DEMO_LOGIN=true
+const enabled =
+  process.env.NODE_ENV !== 'production' || process.env.ENABLE_DEMO_LOGIN === 'true'
 
 const router = Router()
 

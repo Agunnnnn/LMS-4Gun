@@ -1,6 +1,7 @@
-// Shortcut dev: ketik "admin" -> "admin@dev.io".
-// Hanya aktif saat `vite dev`; build produksi tetap memakai email asli.
-export const isDev = import.meta.env.DEV
+// Shortcut dev/demo: ketik "admin" -> "admin@dev.io".
+// Aktif saat `vite dev` atau saat VITE_ENABLE_DEMO_LOGIN=true.
+export const isDev =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_LOGIN === 'true'
 
 const DEV_DOMAIN = 'dev.io'
 
