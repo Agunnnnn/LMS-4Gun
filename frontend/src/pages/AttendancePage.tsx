@@ -100,7 +100,7 @@ export default function AttendancePage() {
     <Shell>
       <Link
         to={cls ? `/classes/${cls.id}` : '/'}
-        className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-primary"
+        className="btn-secondary mb-4 gap-2 text-sm shadow-soft"
       >
         ← Kembali ke kelas
       </Link>

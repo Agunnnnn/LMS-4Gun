@@ -244,6 +244,131 @@
   transform: translateY(16px);
 }
 
+/* Sakelar tema ringkas untuk navbar mobile: transisi matahari terbenam & bulan terbit. */
+.theme-switch-compact {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  background: linear-gradient(145deg, #dbeafe, #fef3c7);
+  transition: background 0.45s ease, border-color 0.45s ease;
+}
+
+.theme-switch-compact.is-dark {
+  border-color: #475569;
+  background: linear-gradient(145deg, #0f172a, #1e3a5f);
+}
+
+.theme-switch-compact__icons {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.theme-switch-compact__sun,
+.theme-switch-compact__moon {
+  grid-area: 1 / 1;
+  transition: opacity 0.25s ease;
+}
+
+.theme-switch-compact__sun {
+  opacity: 1;
+}
+
+.theme-switch-compact__moon {
+  opacity: 0;
+}
+
+.theme-switch-compact.is-dark .theme-switch-compact__sun {
+  opacity: 0;
+}
+
+.theme-switch-compact.is-dark .theme-switch-compact__moon {
+  opacity: 1;
+}
+
+.theme-switch-compact__stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  color: #fef3c7;
+  font-size: 7px;
+  line-height: 1;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.theme-switch-compact.is-dark .theme-switch-compact__stars {
+  opacity: 1;
+}
+
+.theme-switch-compact__stars span {
+  position: absolute;
+}
+
+.theme-switch-compact__stars span:nth-child(1) {
+  top: 8px;
+  left: 10px;
+}
+
+.theme-switch-compact__stars span:nth-child(2) {
+  bottom: 8px;
+  right: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-switch-compact {
+    transition:
+      background 0.45s ease,
+      border-color 0.45s ease,
+      transform 0.15s ease;
+  }
+
+  .theme-switch-compact:active {
+    transform: scale(0.92);
+  }
+
+  .theme-switch-compact__sun,
+  .theme-switch-compact__moon {
+    transition:
+      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.3s ease;
+  }
+
+  .theme-switch-compact__sun {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+
+  .theme-switch-compact__moon {
+    transform: translateY(14px) rotate(45deg) scale(0.5);
+  }
+
+  .theme-switch-compact.is-dark .theme-switch-compact__sun {
+    transform: translateY(-14px) rotate(-45deg) scale(0.5);
+  }
+
+  .theme-switch-compact.is-dark .theme-switch-compact__moon {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+
+  .theme-switch-compact.is-dark .theme-switch-compact__stars span {
+    animation: twinkle 2.4s ease-in-out infinite;
+  }
+
+  .theme-switch-compact.is-dark .theme-switch-compact__stars span:nth-child(2) {
+    animation-delay: 0.9s;
+  }
+}
+
 @keyframes twinkle {
   0%,
   100% {

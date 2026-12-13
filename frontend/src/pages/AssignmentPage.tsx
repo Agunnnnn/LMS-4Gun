@@ -112,7 +112,7 @@ export default function AssignmentPage() {
     <Shell>
       <Link
         to={data ? `/classes/${data.class.id}` : '/'}
-        className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-primary"
+        className="btn-secondary mb-4 gap-2 text-sm shadow-soft"
       >
         ← Kembali ke kelas
       </Link>

@@ -306,7 +306,7 @@ export default function ClassDetailPage() {
 
   return (
     <Shell>
-      <Link to="/" className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-primary">
+      <Link to="/" className="btn-secondary mb-4 gap-2 text-sm shadow-soft">
         ← Kembali ke daftar kelas
       </Link>
 
@@ -350,6 +350,25 @@ export default function ClassDetailPage() {
               </Link>
             )}
           </section>
+
+          {!canManage && modules.length === 0 && quizzes.length === 0 && (
+            <div
+              role="status"
+              className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-ink"
+            >
+              <span aria-hidden className="text-xl leading-none">
+                🔔
+              </span>
+              <div>
+                <p className="font-semibold text-warning">
+                  Guru belum memberikan modul ajar dan kuis
+                </p>
+                <p className="mt-0.5 text-muted">
+                  Silakan konfirmasi ke gurumu agar modul ajar atau kuis segera ditambahkan.
+                </p>
+              </div>
+            </div>
+          )}
 
           {profile?.role === 'STUDENT' && myProgress && (
             <section className="card">
@@ -453,7 +472,7 @@ export default function ClassDetailPage() {
                 <p className="empty-state mt-4">
                   {canManage
                     ? '📘 Belum ada modul. Tambahkan modul pertama untuk mulai mengajar.'
-                    : '📘 Belum ada modul. Nanti materi akan muncul di sini.'}
+                    : '📘 Guru belum memberikan modul ajar. Silakan konfirmasi ke gurumu terlebih dahulu ya.'}
                 </p>
               ) : (
                 <ol className="mt-4 space-y-2">
@@ -619,7 +638,11 @@ export default function ClassDetailPage() {
               )}
 
               {quizzes.length === 0 ? (
-                <p className="empty-state mt-4">🎯 Belum ada kuis.</p>
+                <p className="empty-state mt-4">
+                  {canManage
+                    ? '🎯 Belum ada kuis.'
+                    : '🎯 Guru belum memberikan kuis. Silakan konfirmasi ke gurumu terlebih dahulu ya.'}
+                </p>
               ) : (
                 <ul className="mt-4 space-y-2">
                   {quizzes.map((quiz) => (

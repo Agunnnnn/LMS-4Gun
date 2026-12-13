@@ -37,7 +37,7 @@ export default function LoginPage() {
   const [notice, setNotice] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [quickAccounts, setQuickAccounts] = useState<DevAccount[]>([])
-  const [quickBusy, setQuickBusy] = useState('')
+  const [quickTarget, setQuickTarget] = useState<DevAccount | null>(null)
 
   useEffect(() => {
     if (!isDev) return
@@ -66,13 +66,13 @@ export default function LoginPage() {
   async function onQuickLogin(account: DevAccount) {
     setError('')
     setNotice('')
-    setQuickBusy(account.email)
+    setQuickTarget(account)
     try {
       await loginAs(account.email, account)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal masuk')
     } finally {
-      setQuickBusy('')
+      setQuickTarget(null)
     }
   }
 
@@ -114,8 +114,8 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-bg p-6">
-      <div className="absolute right-4 top-4 z-10">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-bg p-6 pt-20 sm:pt-6">
+      <div className="fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 sm:absolute sm:top-4">
         <ThemeToggle />
       </div>
 
@@ -147,9 +147,12 @@ export default function LoginPage() {
 
       <div className="relative z-10 w-full max-w-md space-y-6">
         <div className="text-center">
-          <span aria-hidden className="text-4xl">
-            🎒
-          </span>
+          <img
+            src="/4G.jpeg"
+            alt=""
+            aria-hidden
+            className="mx-auto h-16 w-16 rounded-2xl object-cover shadow-soft"
+          />
           <h1 className="mt-2 text-3xl font-extrabold text-primary">4Gun NextLearn</h1>
           <p className="mt-1 text-muted">Masuk untuk melihat kelasmu.</p>
           <ul className="mt-3 flex flex-wrap justify-center gap-2 text-sm text-muted">
@@ -177,14 +180,9 @@ export default function LoginPage() {
                 if (error) setError('')
               }}
               aria-invalid={error ? true : undefined}
-              aria-describedby={error ? 'login-error' : isDev ? 'dev-email-hint' : undefined}
+              aria-describedby={error ? 'login-error' : undefined}
               className={inputClass}
             />
-            {isDev && (
-              <p id="dev-email-hint" className="mt-1 text-base text-muted">
-                Dev: ketik nama akun (mis. <code>raisa</code>) → @dev.io.
-              </p>
-            )}
           </div>
 
           <div>
@@ -286,13 +284,13 @@ export default function LoginPage() {
                 id="quick-account"
                 className="input"
                 value=""
-                disabled={quickBusy !== ''}
+                disabled={quickTarget !== null}
                 onChange={(event) => {
                   const account = quickAccounts.find((item) => item.email === event.target.value)
                   if (account) void onQuickLogin(account)
                 }}
               >
-                <option value="">{quickBusy ? 'Masuk…' : 'Pilih akun demo…'}</option>
+                <option value="">{quickTarget ? 'Masuk…' : 'Pilih akun demo…'}</option>
                 {['Admin', 'Guru', ...CLASS_GROUPS.map(classGroupLabel)]
                   .filter((group) => quickAccounts.some((account) => accountGroup(account) === group))
                   .map((group) => (
@@ -338,6 +336,30 @@ export default function LoginPage() {
           </a>
         </div>
       </div>
+
+      {quickTarget && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-30 flex items-center justify-center bg-ink/30 p-6 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-xs rounded-2xl border border-slate-200 bg-surface p-6 text-center shadow-xl">
+            <div
+              aria-hidden
+              className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-primary/25 border-t-primary motion-reduce:animate-none"
+            />
+            <p className="mt-4 font-heading text-base font-bold text-ink">
+              Memasuki akun {quickTarget.full_name}
+            </p>
+            <p className="mt-1 text-sm font-medium text-primary">
+              {quickTarget.role === 'STUDENT'
+                ? classGroupLabel(quickTarget.class_group)
+                : accountGroup(quickTarget)}
+            </p>
+            <p className="mt-2 text-xs text-muted">Mohon tunggu sebentar…</p>
+          </div>
+        </div>
+      )}
 
       <div className="login-beam" aria-hidden>
         <div className="login-glow-pass" />
