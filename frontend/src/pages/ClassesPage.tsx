@@ -25,6 +25,7 @@ export default function ClassesPage() {
   const [teachers, setTeachers] = useState<Profile[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
 
   const [name, setName] = useState('')
@@ -34,6 +35,7 @@ export default function ClassesPage() {
   const [targetGroup, setTargetGroup] = useState<ClassGroup>('KELAS_1')
   const [teacherId, setTeacherId] = useState('')
   const [stats, setStats] = useState<Stats | null>(null)
+  const [statsLoading, setStatsLoading] = useState(true)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -60,16 +62,21 @@ export default function ClassesPage() {
   }, [isAdmin])
 
   useEffect(() => {
-    if (!profile || profile.role === 'STUDENT') return
+    if (!profile || profile.role === 'STUDENT') {
+      setStatsLoading(false)
+      return
+    }
+    setStatsLoading(true)
     api<Stats>('/api/dashboard')
       .then(setStats)
       .catch(() => setStats(null))
+      .finally(() => setStatsLoading(false))
   }, [profile])
 
   async function createClass(event: FormEvent) {
     event.preventDefault()
     setBusy(true)
-    setError('')
+    setFormError('')
     try {
       await api<{ class: ClassRow }>('/api/classes', {
         method: 'POST',
@@ -90,7 +97,7 @@ export default function ClassesPage() {
       setTeacherId('')
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal membuat kelas')
+      setFormError(err instanceof Error ? err.message : 'Gagal membuat kelas')
     } finally {
       setBusy(false)
     }
@@ -104,10 +111,10 @@ export default function ClassesPage() {
             🎒
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-extrabold">
+            <h1 className="text-2xl font-extrabold sm:text-3xl">
               Halo, {profile.full_name?.split(' ')[0] ?? 'teman'} 👋
             </h1>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-base text-muted">
               {profile.class_group
                 ? `Kamu di ${classGroupLabel(profile.class_group)}. Ini kelas yang bisa kamu pelajari.`
                 : 'Hubungi admin sekolah untuk mengatur rombel akunmu.'}
@@ -117,14 +124,33 @@ export default function ClassesPage() {
       ) : (
         <div className="mb-4">
           <h1 className="page-title">Kelas</h1>
-          <p className="mt-1 text-sm text-muted">Ringkasan dan daftar kelas.</p>
+          <p className="mt-1 text-base text-muted">Ringkasan dan daftar kelas.</p>
         </div>
       )}
 
-      {error && <p className="mb-4 text-sm font-medium text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="mb-4 text-base font-medium text-danger">
+          ⚠️ {error}
+        </p>
+      )}
 
-      {stats && (
-        <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {profile && profile.role !== 'STUDENT' && statsLoading && (
+        <section
+          aria-label="Memuat ringkasan"
+          aria-busy="true"
+          className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
+        >
+          {[0, 1, 2, 3].map((item) => (
+            <div key={item} aria-hidden className="rounded-lg bg-surface p-4 shadow-soft">
+              <div className="h-6 w-20 animate-pulse rounded-full bg-slate-100 motion-reduce:animate-none" />
+              <div className="mt-3 h-7 w-10 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+            </div>
+          ))}
+        </section>
+      )}
+
+      {!statsLoading && stats && (
+        <section aria-label="Ringkasan" className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {stats.role === 'ADMIN' ? (
             <>
               <StatCard label="Peserta" value={stats.students} tone="primary" />
@@ -144,80 +170,126 @@ export default function ClassesPage() {
       )}
 
       {isAdmin && (
-        <form onSubmit={createClass} className="card mb-6 space-y-3">
-          <h2 className="section-title">Buat kelas baru</h2>
-          <input
-            className={inputClass}
-            placeholder="Nama kelas (mis. Matematika Kelas 4)"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <textarea
-            className={inputClass}
-            placeholder="Deskripsi (opsional)"
-            rows={2}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <input
-              className={inputClass}
-              type="date"
-              value={periodStart}
-              onChange={(e) => setPeriodStart(e.target.value)}
-            />
-            <input
-              className={inputClass}
-              type="date"
-              value={periodEnd}
-              onChange={(e) => setPeriodEnd(e.target.value)}
-            />
-          </div>
-          <select
-            className={inputClass}
-            required
-            value={targetGroup}
-            onChange={(e) => setTargetGroup(e.target.value as ClassGroup)}
-            aria-label="Rombel sasaran"
-          >
-            {CLASS_GROUPS.map((group) => (
-              <option key={group} value={group}>
-                Rombel: {classGroupLabel(group)}
-              </option>
-            ))}
-          </select>
-          <select
-            className={inputClass}
-            required
-            value={teacherId}
-            onChange={(e) => setTeacherId(e.target.value)}
-            aria-label="Pengajar pengampu"
-          >
-            <option value="">Pilih pengajar pengampu…</option>
-            {teachers.map((teacher) => (
-              <option key={teacher.id} value={teacher.id}>
-                {teacher.full_name}
-              </option>
-            ))}
-          </select>
-          <button type="submit" disabled={busy || !teacherId} className={primaryBtn}>
-            {busy ? 'Menyimpan…' : 'Buat kelas'}
-          </button>
-        </form>
+        <details className="disclosure mb-6">
+          <summary className="font-heading text-base font-bold">
+            <span aria-hidden className="mr-1.5">➕</span>Buat kelas baru
+          </summary>
+          <form onSubmit={createClass} className="space-y-3 p-4">
+            <div>
+              <label htmlFor="class-name" className="label">
+                Nama kelas
+              </label>
+              <input
+                id="class-name"
+                className={inputClass}
+                placeholder="Mis. Matematika Kelas 4"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+            <div>
+              <label htmlFor="class-description" className="label">
+                Deskripsi <span className="font-normal text-muted">(opsional)</span>
+              </label>
+              <textarea
+                id="class-description"
+                className={inputClass}
+                placeholder="Ringkasan singkat kelas"
+                rows={2}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+            <fieldset className="grid grid-cols-2 gap-3">
+              <legend className="label col-span-2">Periode kelas</legend>
+              <div>
+                <label htmlFor="class-start" className="label">
+                  Mulai
+                </label>
+                <input
+                  id="class-start"
+                  className={inputClass}
+                  type="date"
+                  value={periodStart}
+                  onChange={(e) => setPeriodStart(e.target.value)}
+                />
+              </div>
+              <div>
+                <label htmlFor="class-end" className="label">
+                  Selesai
+                </label>
+                <input
+                  id="class-end"
+                  className={inputClass}
+                  type="date"
+                  value={periodEnd}
+                  onChange={(e) => setPeriodEnd(e.target.value)}
+                />
+              </div>
+            </fieldset>
+            <div>
+              <label htmlFor="class-group" className="label">
+                Rombel sasaran
+              </label>
+              <select
+                id="class-group"
+                className={inputClass}
+                required
+                value={targetGroup}
+                onChange={(e) => setTargetGroup(e.target.value as ClassGroup)}
+              >
+                {CLASS_GROUPS.map((group) => (
+                  <option key={group} value={group}>
+                    Rombel: {classGroupLabel(group)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="class-teacher" className="label">
+                Pengajar pengampu
+              </label>
+              <select
+                id="class-teacher"
+                className={inputClass}
+                required
+                value={teacherId}
+                onChange={(e) => setTeacherId(e.target.value)}
+              >
+                <option value="">Pilih pengajar pengampu…</option>
+                {teachers.map((teacher) => (
+                  <option key={teacher.id} value={teacher.id}>
+                    {teacher.full_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {formError && (
+              <p role="alert" className="text-base font-medium text-danger">
+                ⚠️ {formError}
+              </p>
+            )}
+            <button type="submit" disabled={busy || !teacherId} className={`${primaryBtn} w-full sm:w-auto`}>
+              {busy ? 'Menyimpan…' : 'Buat kelas'}
+            </button>
+          </form>
+        </details>
       )}
 
       {loading ? (
-        <p className="text-muted">Memuat…</p>
+        <p role="status" className="text-base text-muted">
+          Memuat kelas…
+        </p>
       ) : classes.length === 0 ? (
-        <div className="empty-state">
+        <div className="empty-state text-base">
           <p className="text-2xl" aria-hidden>
             📚
           </p>
           <p className="mt-2 font-medium text-ink">Belum ada kelas</p>
           <p className="mt-1">
             {isAdmin
-              ? 'Buat kelas pertamamu lewat formulir di atas.'
+              ? 'Buka “Buat kelas baru” di atas untuk membuat kelas pertama.'
               : 'Belum ada kelas untuk rombelmu. Cek lagi nanti ya.'}
           </p>
         </div>
@@ -227,7 +299,7 @@ export default function ClassesPage() {
             <li key={item.id}>
               <Link
                 to={`/classes/${item.id}`}
-                className="group flex items-start gap-3 rounded-lg bg-surface p-4 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-brutal"
+                className="group flex items-start gap-3 rounded-lg bg-surface p-4 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-brutal focus-visible:-translate-y-0.5 focus-visible:shadow-brutal"
               >
                 <span
                   aria-hidden
@@ -237,20 +309,20 @@ export default function ClassesPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-heading text-lg font-bold group-hover:text-primary">
+                    <h2 className="font-heading text-lg font-bold group-hover:text-primary">
                       {item.name}
-                    </h3>
+                    </h2>
                     {item.is_archived && (
                       <span className="badge bg-danger/10 text-danger">Arsip</span>
                     )}
                   </div>
-                  <p className="mt-1 text-sm text-muted">
+                  <p className="mt-1 text-base text-muted">
                     {classGroupLabel(item.target_class_group)}
                     {(item.period_start || item.period_end) &&
                       ` · ${item.period_start ?? '—'} s/d ${item.period_end ?? '—'}`}
                   </p>
                   {item.description && (
-                    <p className="mt-1 line-clamp-2 text-sm text-muted">{item.description}</p>
+                    <p className="mt-1 line-clamp-2 text-base text-muted">{item.description}</p>
                   )}
                 </div>
                 <span aria-hidden className="self-center text-muted transition-transform group-hover:translate-x-0.5">
@@ -278,12 +350,12 @@ function StatCard({
     primary: 'bg-primary/10 text-primary',
     accent: 'bg-accent/25 text-ink',
     success: 'bg-success/10 text-success',
-    coral: 'bg-coral/10 text-coral',
+    coral: 'bg-coral/10 text-ink',
   }
   return (
-    <div className="rounded-lg bg-surface p-4 shadow-soft">
-      <span className={`badge ${tones[tone]}`}>{label}</span>
-      <p className="mt-2 font-heading text-2xl font-extrabold">{value}</p>
+    <div className="flex h-full flex-col rounded-lg bg-surface p-4 shadow-soft">
+      <span className={`badge px-2.5 ${tones[tone]}`}>{label}</span>
+      <p className="mt-auto pt-2 font-heading text-2xl font-extrabold">{value}</p>
     </div>
   )
 }

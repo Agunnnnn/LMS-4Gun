@@ -264,6 +264,108 @@
   .theme-switch__cloud {
     transition-duration: 0.01ms;
   }
+  .app-blob,
+  .app-spark {
+    animation: none;
+  }
+}
+
+/* Latar halaman dalam: versi tenang dari scene login, supaya konten tetap fokus. */
+.app-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.app-glow {
+  position: absolute;
+  top: -150px;
+  right: -80px;
+  width: 380px;
+  height: 380px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(var(--c-accent) / 0.12) 0%, transparent 70%);
+}
+
+.app-blob {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+  animation: blob-drift 22s ease-in-out infinite alternate;
+}
+
+.app-blob--primary {
+  top: -180px;
+  left: -150px;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgb(var(--c-primary) / 0.22) 0%, rgb(var(--c-primary) / 0.1) 45%, transparent 72%);
+}
+
+.app-blob--accent {
+  right: -160px;
+  bottom: -190px;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgb(var(--c-accent) / 0.4) 0%, rgb(var(--c-accent) / 0.16) 45%, transparent 72%);
+  animation-delay: -11s;
+}
+
+.app-blob--coral {
+  top: 46%;
+  left: -150px;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, rgb(var(--c-coral) / 0.2) 0%, rgb(var(--c-coral) / 0.08) 45%, transparent 72%);
+  animation-delay: -19s;
+}
+
+.dark .app-glow {
+  background: radial-gradient(circle, rgb(var(--c-primary) / 0.16) 0%, transparent 70%);
+}
+
+.dark .app-blob--primary {
+  background: radial-gradient(circle, rgb(var(--c-primary) / 0.26) 0%, rgb(var(--c-primary) / 0.1) 45%, transparent 72%);
+}
+
+.dark .app-blob--accent {
+  background: radial-gradient(circle, rgb(var(--c-accent) / 0.14) 0%, rgb(var(--c-accent) / 0.05) 45%, transparent 72%);
+}
+
+.dark .app-blob--coral {
+  background: radial-gradient(circle, rgb(var(--c-coral) / 0.12) 0%, rgb(var(--c-coral) / 0.04) 45%, transparent 72%);
+}
+
+.app-spark {
+  position: absolute;
+  color: rgb(var(--c-primary) / 0.24);
+  font-size: 9px;
+  animation: twinkle 4.5s ease-in-out infinite;
+}
+
+.app-spark--one {
+  top: 22%;
+  right: 7%;
+}
+
+.app-spark--two {
+  top: 64%;
+  left: 5%;
+  animation-delay: -1.6s;
+}
+
+.app-spark--three {
+  right: 9%;
+  bottom: 18%;
+  animation-delay: -3s;
+}
+
+@media (max-width: 639px) {
+  .app-blob--coral {
+    display: none;
+  }
 }
 
 /* Latar login: elemen bergerak sangat lambat, hanya transform/opacity. */
