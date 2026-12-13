@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Shell from '../components/Shell'
 import { useAuth } from '../contexts/AuthContext'
 import { api } from '../lib/api'
+import { runViewTransition } from '../lib/viewTransition'
 import { CLASS_GROUPS, classGroupLabel, GROUP_EMOJI, type ClassGroup, type ClassRow, type Profile } from '../lib/types'
 
 const inputClass = 'input'
@@ -18,6 +19,7 @@ interface Stats {
 }
 
 export default function ClassesPage() {
+  const navigate = useNavigate()
   const { profile } = useAuth()
   const isAdmin = profile?.role === 'ADMIN'
 
@@ -299,17 +301,30 @@ export default function ClassesPage() {
             <li key={item.id}>
               <Link
                 to={`/classes/${item.id}`}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                  event.preventDefault()
+                  runViewTransition(
+                    () => navigate(`/classes/${item.id}`, { state: { classPreview: item } }),
+                    () => document.getElementById('class-detail-heading')?.focus(),
+                  )
+                }}
+                style={{ viewTransitionName: `class-card-${item.id}` }}
                 className="group flex items-start gap-3 rounded-lg bg-surface p-4 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-brutal focus-visible:-translate-y-0.5 focus-visible:shadow-brutal"
               >
                 <span
                   aria-hidden
+                  style={{ viewTransitionName: `class-icon-${item.id}` }}
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-primary/10 text-2xl"
                 >
                   {GROUP_EMOJI[item.target_class_group] ?? '📘'}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-heading text-lg font-bold group-hover:text-primary">
+                    <h2
+                      style={{ viewTransitionName: `class-title-${item.id}` }}
+                      className="w-fit font-heading text-lg font-bold group-hover:text-primary"
+                    >
                       {item.name}
                     </h2>
                     {item.is_archived && (

@@ -190,7 +190,28 @@ export default function ModulePage() {
             <h2 className="section-title">Materi</h2>
 
             {data.materials.length === 0 ? (
-              <p className="empty-state mt-3">📄 Belum ada materi di modul ini.</p>
+              !canManage ? (
+                <div
+                  role="status"
+                  className="mt-3 flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-ink"
+                >
+                  <span aria-hidden className="text-xl leading-none">
+                    🔔
+                  </span>
+                  <div>
+                    <p className="font-semibold text-warning">
+                      Guru belum memberikan modul ajar di pertemuan ini
+                    </p>
+                    <p className="mt-0.5 text-muted">
+                      Silakan konfirmasi ke gurumu terlebih dahulu ya.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <p className="empty-state mt-3">
+                  📄 Belum ada materi di pertemuan ini. Tambahkan tautan atau unggah file di bawah.
+                </p>
+              )
             ) : (
               <ul className="mt-3 divide-y divide-slate-100">
                 {data.materials.map((material) => (

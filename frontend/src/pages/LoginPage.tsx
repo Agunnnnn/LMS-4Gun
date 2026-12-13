@@ -315,10 +315,10 @@ export default function LoginPage() {
             Akun dibuat oleh admin atau pengajar. Tidak ada pendaftaran bebas.
           </p>
           <a
-            href="https://github.com/Agunnnnn/LMS-4Gun"
+            href="https://github.com/Agunnnnn"
             target="_blank"
             rel="noreferrer"
-            aria-label="Dibuat oleh 4Gunn — buka repositori GitHub di tab baru"
+            aria-label="Dibuat oleh 4Gunn — buka profil GitHub di tab baru"
             className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-300 bg-surface/70 px-4 text-base text-muted shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:text-primary hover:shadow-md"
           >
             <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 shrink-0 fill-current">

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Shell from '../components/Shell'
 import { useAuth } from '../contexts/AuthContext'
 import { api } from '../lib/api'
+import { runViewTransition } from '../lib/viewTransition'
 import { attendanceStatusLabel, classGroupLabel, GROUP_EMOJI, submissionStatusLabel, type AssignmentSummary, type AttendanceSessionSummary, type ClassRow, type Member, type ModuleRow, type ProgressItem, type QuizSummary } from '../lib/types'
 
 const inputClass = 'input'
@@ -29,10 +30,12 @@ type TabKey = 'modules' | 'assignments' | 'quizzes' | 'attendance' | 'members' |
 
 export default function ClassDetailPage() {
   const { id } = useParams<{ id: string }>()
+  const location = useLocation()
   const navigate = useNavigate()
   const { profile } = useAuth()
+  const preview = (location.state as { classPreview?: ClassRow } | null)?.classPreview ?? null
 
-  const [cls, setCls] = useState<ClassRow | null>(null)
+  const [cls, setCls] = useState<ClassRow | null>(preview)
   const [members, setMembers] = useState<Member[]>([])
   const [modules, setModules] = useState<ModuleRow[]>([])
   const [modTitle, setModTitle] = useState('')
@@ -306,29 +309,48 @@ export default function ClassDetailPage() {
 
   return (
     <Shell>
-      <Link to="/" className="btn-secondary mb-4 gap-2 text-sm shadow-soft">
+      <Link
+        to="/"
+        onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+          event.preventDefault()
+          runViewTransition(() => navigate('/'))
+        }}
+        className="btn-secondary mb-4 gap-2 text-sm shadow-soft"
+      >
         ← Kembali ke daftar kelas
       </Link>
 
       {error && <p className="mb-4 text-sm font-medium text-danger">{error}</p>}
 
-      {loading ? (
+      {!cls && loading ? (
         <p className="text-muted">Memuat…</p>
       ) : !cls ? (
         <p className="text-muted">Kelas tidak ditemukan.</p>
       ) : (
         <div className="space-y-5">
-          <section className="card">
+          <section
+            style={{ viewTransitionName: `class-card-${cls.id}` }}
+            className="card"
+          >
             <div className="flex items-start gap-3">
               <span
                 aria-hidden
+                style={{ viewTransitionName: `class-icon-${cls.id}` }}
                 className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-primary/10 text-3xl"
               >
                 {GROUP_EMOJI[cls.target_class_group] ?? '📘'}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="page-title">{cls.name}</h1>
+                  <h1
+                    id="class-detail-heading"
+                    tabIndex={-1}
+                    style={{ viewTransitionName: `class-title-${cls.id}` }}
+                    className="page-title w-fit outline-none"
+                  >
+                    {cls.name}
+                  </h1>
                   {cls.is_archived && (
                     <span className="badge bg-danger/10 text-danger">📦 Arsip</span>
                   )}
@@ -351,7 +373,13 @@ export default function ClassDetailPage() {
             )}
           </section>
 
-          {!canManage && modules.length === 0 && quizzes.length === 0 && (
+          {loading ? (
+            <p role="status" className="text-muted">
+              Memuat isi kelas…
+            </p>
+          ) : (
+            <>
+              {!canManage && modules.every((m) => m.materials.length === 0) && quizzes.length === 0 && (
             <div
               role="status"
               className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-ink"
@@ -833,6 +861,8 @@ export default function ClassDetailPage() {
                   Hapus kelas
                 </button>
               </section>
+            </>
+          )}
             </>
           )}
         </div>
