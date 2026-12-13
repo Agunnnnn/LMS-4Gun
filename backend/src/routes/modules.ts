@@ -189,28 +189,82 @@ router.get(
     const profile = req.profile!
     ensureAccess(cls, profile)
 
-    const { data: materials, error } = await supabaseAdmin
-      .from('materials')
-      .select('id, module_id, title, type, file_path, external_url, position')
-      .eq('module_id', mod.id)
-      .order('position', { ascending: true })
+    const isStudent = profile.role === 'STUDENT'
 
-    if (error) throw new HttpError(500, 'Gagal mengambil materi')
-    const rows = (materials ?? []) as MaterialRow[]
+    const [materialResult, assignmentResult, quizResult, teacherResult] = await Promise.all([
+      supabaseAdmin
+        .from('materials')
+        .select('id, module_id, title, type, file_path, external_url, position')
+        .eq('module_id', mod.id)
+        .order('position', { ascending: true }),
+      supabaseAdmin
+        .from('assignments')
+        .select('id, title, due_at, submissions(id, student_id, status)')
+        .eq('module_id', mod.id)
+        .order('created_at', { ascending: false }),
+      (isStudent
+        ? supabaseAdmin
+            .from('quizzes')
+            .select('id, title, due_at, is_published, quiz_questions(id)')
+            .eq('module_id', mod.id)
+            .eq('is_published', true)
+        : supabaseAdmin
+            .from('quizzes')
+            .select('id, title, due_at, is_published, quiz_questions(id)')
+            .eq('module_id', mod.id)
+      ).order('created_at', { ascending: false }),
+      supabaseAdmin
+        .from('profiles')
+        .select('full_name')
+        .eq('id', cls.teacher_id)
+        .maybeSingle(),
+    ])
 
-    let completed = new Set<string>()
-    if (profile.role === 'STUDENT' && rows.length > 0) {
-      const { data: progress } = await supabaseAdmin
-        .from('material_progress')
-        .select('material_id')
-        .eq('student_id', profile.id)
-        .in('material_id', rows.map((m) => m.id))
-      completed = new Set((progress ?? []).map((p) => p.material_id as string))
-    }
+    if (materialResult.error) throw new HttpError(500, 'Gagal mengambil materi')
+    if (assignmentResult.error) throw new HttpError(500, 'Gagal mengambil tugas')
+    if (quizResult.error) throw new HttpError(500, 'Gagal mengambil kuis')
+
+    const rows = (materialResult.data ?? []) as MaterialRow[]
+    const assignmentRows = (assignmentResult.data ?? []) as {
+      id: string
+      title: string
+      due_at: string | null
+      submissions: { id: string; student_id: string; status: string }[]
+    }[]
+    const quizRows = (quizResult.data ?? []) as {
+      id: string
+      title: string
+      due_at: string | null
+      is_published: boolean
+      quiz_questions: { id: string }[]
+    }[]
+
+    const [progressResult, attemptResult] = await Promise.all([
+      isStudent && rows.length > 0
+        ? supabaseAdmin
+            .from('material_progress')
+            .select('material_id')
+            .eq('student_id', profile.id)
+            .in('material_id', rows.map((m) => m.id))
+        : Promise.resolve({ data: [] }),
+      isStudent && quizRows.length > 0
+        ? supabaseAdmin
+            .from('quiz_attempts')
+            .select('quiz_id, score, max_score, status')
+            .eq('student_id', profile.id)
+            .in('quiz_id', quizRows.map((q) => q.id))
+        : Promise.resolve({ data: [] }),
+    ])
+
+    const completed = new Set((progressResult.data ?? []).map((p) => p.material_id as string))
+    const attempts = new Map(
+      (attemptResult.data ?? []).map((a) => [a.quiz_id as string, a]),
+    )
 
     return res.json({
       module: mod,
       class: cls,
+      teacherName: (teacherResult.data?.full_name as string | undefined) ?? null,
       materials: rows.map((m) => ({
         id: m.id,
         title: m.title,
@@ -218,6 +272,23 @@ router.get(
         position: m.position,
         external_url: m.external_url,
         completed: completed.has(m.id),
+      })),
+      assignments: assignmentRows.map((a) => ({
+        id: a.id,
+        title: a.title,
+        due_at: a.due_at,
+        submissionCount: a.submissions.length,
+        submission: isStudent
+          ? a.submissions.find((s) => s.student_id === profile.id) ?? null
+          : null,
+      })),
+      quizzes: quizRows.map((q) => ({
+        id: q.id,
+        title: q.title,
+        due_at: q.due_at,
+        is_published: q.is_published,
+        questionCount: q.quiz_questions.length,
+        attempt: isStudent ? attempts.get(q.id) ?? null : null,
       })),
     })
   }),

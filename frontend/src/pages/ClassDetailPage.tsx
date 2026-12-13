@@ -379,26 +379,7 @@ export default function ClassDetailPage() {
             </p>
           ) : (
             <>
-              {!canManage && modules.every((m) => m.materials.length === 0) && quizzes.length === 0 && (
-            <div
-              role="status"
-              className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-ink"
-            >
-              <span aria-hidden className="text-xl leading-none">
-                🔔
-              </span>
-              <div>
-                <p className="font-semibold text-warning">
-                  Guru belum memberikan modul ajar dan kuis
-                </p>
-                <p className="mt-0.5 text-muted">
-                  Silakan konfirmasi ke gurumu agar modul ajar atau kuis segera ditambahkan.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {profile?.role === 'STUDENT' && myProgress && (
+              {profile?.role === 'STUDENT' && myProgress && (
             <section className="card">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="section-title">Progres belajarmu</h2>
@@ -505,10 +486,31 @@ export default function ClassDetailPage() {
               ) : (
                 <ol className="mt-4 space-y-2">
                   {modules.map((mod, index) => (
-                    <li key={mod.id} className="rounded-md border border-slate-200 p-3">
+                    <li
+                      key={mod.id}
+                      style={{ viewTransitionName: `mod-card-${mod.id}` }}
+                      className="rounded-md border border-slate-200 p-3"
+                    >
                       <div className="flex items-start justify-between gap-2">
-                        <Link to={`/modules/${mod.id}`} className="flex-1">
-                          <p className="font-medium">
+                        <Link
+                          to={`/modules/${mod.id}`}
+                          onClick={(event) => {
+                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                            event.preventDefault()
+                            runViewTransition(
+                              () =>
+                                navigate(`/modules/${mod.id}`, {
+                                  state: { modulePreview: { module: mod, class: cls } },
+                                }),
+                              () => document.getElementById('module-detail-heading')?.focus(),
+                            )
+                          }}
+                          className="flex-1"
+                        >
+                          <p
+                            style={{ viewTransitionName: `mod-title-${mod.id}` }}
+                            className="w-fit font-medium"
+                          >
                             {index + 1}. {mod.title}
                           </p>
                           <p className="text-sm text-muted">
