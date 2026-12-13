@@ -52,6 +52,10 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
   return res.status(500).json({ error: 'Terjadi kesalahan server' })
 })
 
-app.listen(port, () => {
-  console.log(`NextLearn backend listening on http://localhost:${port}`)
-})
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`NextLearn backend listening on http://localhost:${port}`)
+  })
+}
+
+export default app
